@@ -27,6 +27,32 @@ public class PreviousThemeTests
 	}
 
 	[TestMethod]
+	public void A_changed_system_accent_is_not_an_edit()
+	{
+		var upgraded = PreviousTheme.Upgrade(UneditedFile().Set("Accent", "#C30052").Theme, FluentDefaults().Theme, Configuration.ColorScheme.Blue);
+
+		ColorThemesTests.AssertSameColors(ColorThemes.Create(Configuration.ColorScheme.Blue), upgraded);
+	}
+
+	[TestMethod]
+	public void An_accent_edited_in_one_variant_is_kept()
+	{
+		var upgraded = PreviousTheme.Upgrade(UneditedFile().Set("Accent", "#C30052", ThemeVariant.Dark).Theme, FluentDefaults().Theme, Configuration.ColorScheme.Blue);
+
+		Assert.AreEqual(Color.Parse("#C30052"), upgraded.GetColor(ThemeVariant.Dark, "Accent"));
+		ColorThemesTests.AssertSameColors(ColorThemes.Create(Configuration.ColorScheme.Blue), upgraded, ThemeVariant.Light);
+	}
+
+	[TestMethod]
+	public void Items_that_no_longer_exist_are_not_carried_over()
+	{
+		var previous = UneditedFile().Set("StoplightRed", "Red").Set("RegionColor", "#5A1E6E").Theme;
+		var upgraded = PreviousTheme.Upgrade(previous, FluentDefaults().Theme, Configuration.ColorScheme.Blue);
+
+		Assert.IsFalse(upgraded.GetThemeColors(ThemeVariant.Dark).ContainsKey("StoplightRed"));
+	}
+
+	[TestMethod]
 	[DataRow("RegionColor")] // Fluent's palette
 	[DataRow("HyperlinkNew")] // Libation's own brush
 	public void An_edited_variant_keeps_all_its_colors(string edited)

@@ -94,6 +94,8 @@ public class ImportantSettingsVM : ViewModelBase
 		config.TokenStorageMethod = SelectedTokenStorageMethod;
 		config.UiLanguage = SelectedLanguage.Name;
 		config.ColorTheme = ColorTheme.Value;
+		this.RaisePropertyChanged(nameof(HasUnsavedColorTheme));
+		this.RaisePropertyChanged(nameof(EditThemeColorsTip));
 		initialTokenStorageMethod = SelectedTokenStorageMethod;
 		RefreshTokenStorageUiState();
 	}

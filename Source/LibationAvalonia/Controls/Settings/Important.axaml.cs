@@ -26,6 +26,9 @@ public partial class Important : UserControl
 		ThemeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
 		ColorThemeComboBox.SelectionChanged += ColorThemeComboBox_SelectionChanged;
 
+		//the app applies the saved theme when the system switches between light and dark
+		ActualThemeVariantChanged += (_, _) => PreviewUnsavedColorTheme();
+
 		if (FindThemePicker() is { } openThemePicker)
 			LockColorThemeWhileOpen(openThemePicker);
 	}
@@ -139,20 +142,31 @@ public partial class Important : UserControl
 			() =>
 			{
 				Configuration.Instance.ThemeVariant = ViewModel?.ThemeVariant.Value ?? Configuration.Theme.System;
-				if (ViewModel?.HasUnsavedColorTheme is true)
-					App.PreviewColorTheme(ViewModel.ColorTheme.Value);
+				PreviewUnsavedColorTheme();
 			});
 
 	private void ColorThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-		=> ChangeTheme(ColorThemeComboBox, ColorThemeComboBox_SelectionChanged,
+	{
+		//the box also raises this event when Settings opens, and an open theme editor shows its own unsaved colors
+		if (FindThemePicker() is not null)
+			return;
+
+		ChangeTheme(ColorThemeComboBox, ColorThemeComboBox_SelectionChanged,
 			() =>
 			{
 				//Saving replaces colors the user edited, so only show it until the settings are saved
-				if (ViewModel?.HasUnsavedColorTheme is true)
-					App.PreviewColorTheme(ViewModel.ColorTheme.Value);
-				else
+				if (!PreviewUnsavedColorTheme())
 					App.ApplySavedTheme();
 			});
+	}
+
+	private bool PreviewUnsavedColorTheme()
+	{
+		if (ViewModel?.HasUnsavedColorTheme is not true)
+			return false;
+		App.PreviewColorTheme(ViewModel.ColorTheme.Value);
+		return true;
+	}
 
 	private static void ChangeTheme(ComboBox comboBox, EventHandler<SelectionChangedEventArgs> handler, Action apply)
 	{

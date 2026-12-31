@@ -32,13 +32,19 @@ public static class PreviousTheme
 	public static ChardonnayTheme Upgrade(ChardonnayTheme previous, ChardonnayTheme fluentDefaults, Configuration.ColorScheme colorTheme)
 	{
 		var upgraded = new ChardonnayTheme();
+		var builtIn = ColorThemes.Create(colorTheme);
+
+		//an unedited accent is the operating system's of that day, which can have changed since, but is the same in both variants
+		var isAccentEdited = previous.GetColor(ThemeVariant.Light, "Accent") != previous.GetColor(ThemeVariant.Dark, "Accent");
 		foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
 		{
 			var saved = previous.GetThemeColors(variant).Where(c => c.Value != default).ToList();
-			if (!saved.Any(c => IsEdited(variant, c.Key, c.Value, fluentDefaults)))
+			if (!saved.Any(c => (c.Key != "Accent" || isAccentEdited) && IsEdited(variant, c.Key, c.Value, fluentDefaults)))
 				continue;
 
-			foreach (var (name, color) in saved)
+			//skip names that no longer color anything, or the theme editor would list them
+			var names = builtIn.GetThemeColors(variant);
+			foreach (var (name, color) in saved.Where(c => names.ContainsKey(c.Key)))
 				upgraded.SetColor(variant, name, color);
 		}
 		ColorThemes.FillMissing(upgraded, colorTheme);
