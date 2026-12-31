@@ -48,6 +48,46 @@ public static class ColorThemes
 				target.SetColor(variant, name, color);
 	}
 
+	/// <summary>
+	/// Give a color to every item <paramref name="theme"/> has none for, as in themes saved before those items existed.
+	/// They follow the theme's own colors, so that an edited theme keeps its look.
+	/// </summary>
+	public static void FillMissing(ChardonnayTheme theme, Configuration.ColorScheme colorTheme)
+	{
+		var builtIn = Create(colorTheme);
+		foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+		{
+			//read from a copy, so that a color filled in here is not taken for one of the theme's own
+			var own = theme.GetThemeColors(variant);
+			var accent = own.GetValueOrDefault("Accent");
+			foreach (var (name, builtInColor) in builtIn.GetThemeColors(variant))
+			{
+				if (own.GetValueOrDefault(name) != default)
+					continue;
+
+				var derived = name switch
+				{
+					"AccentFillBrush" or "AccentFillHoverBrush" or "ProgressFillBrush" => accent,
+					"OnAccentFillBrush" => accent == default ? default : IsLight(accent) ? Colors.Black : Colors.White,
+					"GlassOutlineBrush" => own.GetValueOrDefault("BaseMedium"),
+					"RowRuleBrush" => own.GetValueOrDefault("BaseLow"),
+					"QueuePaneBrush" => own.GetValueOrDefault("RegionColor"),
+					_ when name.StartsWith("DataGridRowSelected") => accent == default ? default : Color.FromArgb(0x66, accent.R, accent.G, accent.B),
+					_ => default
+				};
+				theme.SetColor(variant, name, derived == default ? builtInColor : derived);
+			}
+		}
+	}
+
+	//black has more contrast than white above this relative luminance
+	private static bool IsLight(Color c)
+	{
+		static double linear(byte channel)
+			=> channel / 255d is var v && v <= 0.03928 ? v / 12.92 : System.Math.Pow((v + 0.055) / 1.055, 2.4);
+		return 0.2126 * linear(c.R) + 0.7152 * linear(c.G) + 0.0722 * linear(c.B) > 0.179;
+	}
+
 	private static void Fill(ChardonnayTheme theme, ThemeVariant variant, Swatch s)
 	{
 		void set(string name, string hex, byte alpha = 255)
@@ -94,7 +134,7 @@ public static class ColorThemes
 		set("OnAccentFillBrush", s.OnAccent);
 		set("ProgressFillBrush", s.Progress);
 		set("GlassOutlineBrush", s.Muted);
-		set("RowRuleBrush", s.Raised == "#FFFFFF" ? s.Selected : s.Raised);
+		set("RowRuleBrush", variant == ThemeVariant.Light ? s.Selected : s.Raised);
 		set("QueuePaneBrush", s.Shade);
 		set("IconFill", s.Text, 0xDD);
 		set("HyperlinkNew", s.Accent);

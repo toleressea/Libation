@@ -47,6 +47,9 @@ public class App : Application
 		RestartRequested = true;
 		MainWindow?.Close();
 	}
+
+	/// <summary>The colors from before any theme was applied: Fluent's own palette, and the brushes in App.axaml.</summary>
+	public static ChardonnayTheme? DefaultThemeColors { get; private set; }
 	public static MainWindow? MainWindow { get; private set; }
 	public static Uri AssetUriBase { get; } = new("avares://Libation/Assets/");
 	public static new Application Current => Application.Current ?? throw new InvalidOperationException("The Avalonia app hasn't started yet.");
@@ -58,8 +61,7 @@ public class App : Application
 
 	public override void OnFrameworkInitializationCompleted()
 	{
-		// setup and error dialogs can open before the saved theme is read
-		ColorThemes.Create(default).ApplyTheme(ThemeVariant.Default);
+		DefaultThemeColors = ChardonnayTheme.GetLiveTheme();
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
@@ -75,6 +77,8 @@ public class App : Application
 				base.OnFrameworkInitializationCompleted();
 				return;
 			}
+
+			ApplyDefaultTheme();
 
 			// Another instance already owns this folder. No database work has been done in this process,
 			// so just tell the user and shut down instead of racing on shared files. See issue #1931.
@@ -106,6 +110,13 @@ public class App : Application
 
 		base.OnFrameworkInitializationCompleted();
 	}
+
+	/// <summary>
+	/// Setup and error dialogs can open before the saved theme is read. Kept out of the caller for the same
+	/// reason as <see cref="TranslateSharedText"/>: the color themes are new in LibationFileManager.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static void ApplyDefaultTheme() => ColorThemes.Create(default).ApplyTheme(ThemeVariant.Default);
 
 	/// <summary>
 	/// The text Libation shares with Classic and the CLI is English unless an app asks for translations. Kept out of
@@ -254,6 +265,13 @@ public class App : Application
 	}
 
 	private static void OnActualThemeVariantChanged(object? sender, EventArgs e)
+		=> OpenAndApplyTheme(Configuration.Instance.ThemeVariant);
+
+	/// <summary>Show a color theme without saving it. <see cref="ApplySavedTheme"/> undoes it.</summary>
+	public static void PreviewColorTheme(Configuration.ColorScheme colorTheme)
+		=> ColorThemes.Create(colorTheme).ApplyTheme(Configuration.Instance.ThemeVariant);
+
+	public static void ApplySavedTheme()
 		=> OpenAndApplyTheme(Configuration.Instance.ThemeVariant);
 
 	private static void OpenAndApplyTheme(Configuration.Theme themeVariant)

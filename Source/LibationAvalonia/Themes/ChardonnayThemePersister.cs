@@ -9,7 +9,7 @@ namespace LibationAvalonia.Themes;
 
 public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 {
-	public static string jsonPath = System.IO.Path.Combine(Configuration.Instance.LibationFiles.Location, "ColorTheme.json");
+	private static string jsonPath => System.IO.Path.Combine(Configuration.Instance.LibationFiles.Location, "ColorTheme.json");
 
 	public ChardonnayThemePersister(string path)
 		: base(path, null) { }
@@ -23,9 +23,12 @@ public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 	{
 		try
 		{
-			return System.IO.File.Exists(jsonPath)
-				? new ChardonnayThemePersister(jsonPath)
-				: new ChardonnayThemePersister(ColorThemes.Create(Configuration.Instance.ColorTheme), jsonPath);
+			if (!System.IO.File.Exists(jsonPath))
+				return new ChardonnayThemePersister(CreateFirstTheme(), jsonPath);
+
+			var persister = new ChardonnayThemePersister(jsonPath);
+			ColorThemes.FillMissing(persister.Target, Configuration.Instance.ColorTheme);
+			return persister;
 		}
 		catch (Exception ex)
 		{
@@ -41,6 +44,32 @@ public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 				return null;
 			}
 		}
+	}
+
+	/// <summary>The saved theme, with the colors of both variants.</summary>
+	public static ChardonnayTheme GetSavedTheme()
+	{
+		using var persister = Create();
+		return (ChardonnayTheme?)persister?.Target.Clone() ?? ColorThemes.Create(Configuration.Instance.ColorTheme);
+	}
+
+	private static ChardonnayTheme CreateFirstTheme()
+	{
+		var colorTheme = Configuration.Instance.ColorTheme;
+		var previousPath = System.IO.Path.Combine(Configuration.Instance.LibationFiles.Location, PreviousTheme.FileName);
+		if (App.DefaultThemeColors is { } fluentDefaults && System.IO.File.Exists(previousPath))
+		{
+			try
+			{
+				using var previous = new ChardonnayThemePersister(previousPath);
+				return PreviousTheme.Upgrade(previous.Target, fluentDefaults, colorTheme);
+			}
+			catch (Exception ex)
+			{
+				Serilog.Log.Logger.Error(ex, $"Failed to read the colors in {previousPath}. Using the built-in ones.");
+			}
+		}
+		return ColorThemes.Create(colorTheme);
 	}
 
 	/// <summary> Store colors as #ARGB values so that the json file is easier to manually edit </summary>

@@ -31,7 +31,7 @@ In addition to the options that are enabled if you allow Libation to "fix up" th
 
 In Libation Chardonnay (not Classic), you may adjust the app colors using the built-in theme editor. Open the Settings window (from the menu bar: Settings > Settings). On the "Important" settings tab, click "Edit Theme Colors".
 
-Next to the theme, "Color" picks one of the built-in color themes: Blue, Green, Red or Charcoal. Each one has light and dark colors. Choosing a color theme replaces any colors you edited yourself.
+Next to the theme, "Color" picks one of the built-in color themes: Blue, Green, Red or Charcoal. Each one has light and dark colors. The new colors show at once and are kept when you save the settings. Saving replaces any colors you edited yourself. If you edited colors before Libation had color themes, they are kept until you save a different color theme.
 
 ### Theme Editor Window
 

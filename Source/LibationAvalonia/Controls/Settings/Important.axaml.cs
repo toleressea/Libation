@@ -25,6 +25,9 @@ public partial class Important : UserControl
 
 		ThemeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
 		ColorThemeComboBox.SelectionChanged += ColorThemeComboBox_SelectionChanged;
+
+		if (FindThemePicker() is { } openThemePicker)
+			LockColorThemeWhileOpen(openThemePicker);
 	}
 
 	private async void ExportMasterKey_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -103,30 +106,53 @@ public partial class Important : UserControl
 
 	private void EditThemeColors_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
 	{
-		if (App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
+		if (App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
 		{
 			//Only allow a single instance of the theme picker
 			//Show it as a window, not a dialog, so users can preview
 			//their changes throughout the entire app.
-			if (lifetime.Windows.OfType<ThemePickerDialog>().FirstOrDefault() is ThemePickerDialog dialog)
+			if (FindThemePicker() is ThemePickerDialog dialog)
 			{
 				dialog.BringIntoView();
 			}
 			else
 			{
 				var themePicker = new ThemePickerDialog();
+				LockColorThemeWhileOpen(themePicker);
 				themePicker.Show();
 			}
 		}
 	}
 
+	private static ThemePickerDialog? FindThemePicker()
+		=> (App.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.OfType<ThemePickerDialog>().FirstOrDefault();
+
+	/// <summary>The theme editor works on the colors it opened with, so they must not be replaced underneath it.</summary>
+	private void LockColorThemeWhileOpen(ThemePickerDialog themePicker)
+	{
+		ColorThemeComboBox.IsEnabled = false;
+		themePicker.Closed += (_, _) => ColorThemeComboBox.IsEnabled = true;
+	}
+
 	private void ThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
 		=> ChangeTheme(ThemeComboBox, ThemeComboBox_SelectionChanged,
-			() => Configuration.Instance.ThemeVariant = ViewModel?.ThemeVariant.Value ?? Configuration.Theme.System);
+			() =>
+			{
+				Configuration.Instance.ThemeVariant = ViewModel?.ThemeVariant.Value ?? Configuration.Theme.System;
+				if (ViewModel?.HasUnsavedColorTheme is true)
+					App.PreviewColorTheme(ViewModel.ColorTheme.Value);
+			});
 
 	private void ColorThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
 		=> ChangeTheme(ColorThemeComboBox, ColorThemeComboBox_SelectionChanged,
-			() => Configuration.Instance.ColorTheme = ViewModel?.ColorTheme.Value ?? Configuration.ColorScheme.Blue);
+			() =>
+			{
+				//Saving replaces colors the user edited, so only show it until the settings are saved
+				if (ViewModel?.HasUnsavedColorTheme is true)
+					App.PreviewColorTheme(ViewModel.ColorTheme.Value);
+				else
+					App.ApplySavedTheme();
+			});
 
 	private static void ChangeTheme(ComboBox comboBox, EventHandler<SelectionChangedEventArgs> handler, Action apply)
 	{

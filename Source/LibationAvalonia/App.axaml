@@ -30,49 +30,49 @@
 			<CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
 			<CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
 
-			<!-- startup replaces these colors with the selected theme from ColorThemes.cs, but only for keys listed here -->
+			<!-- The Blue colors of ColorThemes.cs, for before a theme is applied. Themes can only color the keys listed here -->
 			<ResourceDictionary.ThemeDictionaries>
 				<ResourceDictionary x:Key="Light">
-					<SolidColorBrush x:Key="SeriesEntryGridBackgroundBrush" Opacity="0.5" Color="#D3DDD1" />
-					<SolidColorBrush x:Key="ProcessQueueBookFailedBrush" Color="#F0C9C1" />
-					<SolidColorBrush x:Key="ProcessQueueBookCompletedBrush" Color="#DDE5D2" />
-					<SolidColorBrush x:Key="ProcessQueueBookCancelledBrush" Color="#E6E3D0" />
-					<SolidColorBrush x:Key="HyperlinkNew" Color="#7A5C00" />
-					<SolidColorBrush x:Key="HyperlinkVisited" Color="#5F6B2E" />
-					<SolidColorBrush x:Key="CancelRed" Color="#A33A2C" />
-					<SolidColorBrush x:Key="IconFill" Color="#34473E" />
-					<SolidColorBrush x:Key="AccentFillBrush" Color="#C79A12" />
-					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#D8AE2E" />
-					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#1C2B25" />
-					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#52675C" />
-					<SolidColorBrush x:Key="RowRuleBrush" Color="#D5DED3" />
-					<SolidColorBrush x:Key="ProgressFillBrush" Color="#E0BE55" />
-					<SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#D3DDD1" />
-					<SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#D3DDD1" />
-					<SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#D3DDD1" />
-					<SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#D3DDD1" />
-					<SolidColorBrush x:Key="QueuePaneBrush" Color="#E1E8DE" />
+					<SolidColorBrush x:Key="SeriesEntryGridBackgroundBrush" Color="#66CFE0F5" />
+					<SolidColorBrush x:Key="ProcessQueueBookFailedBrush" Color="#F3CFCB" />
+					<SolidColorBrush x:Key="ProcessQueueBookCompletedBrush" Color="#E3EAF2" />
+					<SolidColorBrush x:Key="ProcessQueueBookCancelledBrush" Color="#FFFFFF" />
+					<SolidColorBrush x:Key="HyperlinkNew" Color="#1D62C4" />
+					<SolidColorBrush x:Key="HyperlinkVisited" Color="#526070" />
+					<SolidColorBrush x:Key="CancelRed" Color="#B3372B" />
+					<SolidColorBrush x:Key="IconFill" Color="#DD1A2330" />
+					<SolidColorBrush x:Key="AccentFillBrush" Color="#1D62C4" />
+					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#3377D6" />
+					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#FFFFFF" />
+					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#526070" />
+					<SolidColorBrush x:Key="RowRuleBrush" Color="#CFE0F5" />
+					<SolidColorBrush x:Key="ProgressFillBrush" Color="#8DBBF2" />
+					<SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#CFE0F5" />
+					<SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#CFE0F5" />
+					<SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#CFE0F5" />
+					<SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#CFE0F5" />
+					<SolidColorBrush x:Key="QueuePaneBrush" Color="#E6ECF3" />
 				</ResourceDictionary>
 				<ResourceDictionary x:Key="Dark">
-					<SolidColorBrush x:Key="SeriesEntryGridBackgroundBrush" Opacity="0.5" Color="#283A32" />
-					<SolidColorBrush x:Key="ProcessQueueBookFailedBrush" Color="#4A2B27" />
-					<SolidColorBrush x:Key="ProcessQueueBookCompletedBrush" Color="#22352C" />
-					<SolidColorBrush x:Key="ProcessQueueBookCancelledBrush" Color="#2B302A" />
-					<SolidColorBrush x:Key="HyperlinkNew" Color="#E2C45C" />
-					<SolidColorBrush x:Key="HyperlinkVisited" Color="#C3B27A" />
-					<SolidColorBrush x:Key="CancelRed" Color="#8C3E33" />
-					<SolidColorBrush x:Key="IconFill" Color="#CBD3C8" />
-					<SolidColorBrush x:Key="AccentFillBrush" Color="#E2C45C" />
-					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#EFD57A" />
-					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#1C2B25" />
-					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#9FB0A5" />
-					<SolidColorBrush x:Key="RowRuleBrush" Color="#2C4037" />
-					<SolidColorBrush x:Key="ProgressFillBrush" Color="#806B2A" />
-					<SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#324840" />
-					<SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#324840" />
-					<SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#324840" />
-					<SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#324840" />
-					<SolidColorBrush x:Key="QueuePaneBrush" Color="#15211C" />
+					<SolidColorBrush x:Key="SeriesEntryGridBackgroundBrush" Color="#662C3D57" />
+					<SolidColorBrush x:Key="ProcessQueueBookFailedBrush" Color="#4A2B2E" />
+					<SolidColorBrush x:Key="ProcessQueueBookCompletedBrush" Color="#252C36" />
+					<SolidColorBrush x:Key="ProcessQueueBookCancelledBrush" Color="#2A313C" />
+					<SolidColorBrush x:Key="HyperlinkNew" Color="#6CB0FF" />
+					<SolidColorBrush x:Key="HyperlinkVisited" Color="#9AA6B6" />
+					<SolidColorBrush x:Key="CancelRed" Color="#F08A80" />
+					<SolidColorBrush x:Key="IconFill" Color="#DDE9EDF3" />
+					<SolidColorBrush x:Key="AccentFillBrush" Color="#6CB0FF" />
+					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#8CC2FF" />
+					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#0F1C2E" />
+					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#9AA6B6" />
+					<SolidColorBrush x:Key="RowRuleBrush" Color="#2A313C" />
+					<SolidColorBrush x:Key="ProgressFillBrush" Color="#2B63A6" />
+					<SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#2C3D57" />
+					<SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#2C3D57" />
+					<SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#2C3D57" />
+					<SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#2C3D57" />
+					<SolidColorBrush x:Key="QueuePaneBrush" Color="#151920" />
 				</ResourceDictionary>
 			</ResourceDictionary.ThemeDictionaries>
 		</ResourceDictionary>		
@@ -105,18 +105,15 @@
 			<Style Selector="^">
 				<Setter Property="Foreground" Value="{DynamicResource SystemChromeAltLowColor}" />
 			</Style>
-		</Style>
-		<Style Selector="Button.SaveButton">
-			<Setter Property="Padding" Value="30,6" />
-		</Style>
-		<!-- Buttons: quiet by default, one accent action per area -->
-		<Style Selector="Button">
-			<Setter Property="CornerRadius" Value="6" />
 			<Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
 				<Setter Property="BorderBrush" Value="{DynamicResource AccentFillBrush}" />
 				<Setter Property="BorderThickness" Value="2" />
 			</Style>
 		</Style>
+		<Style Selector="Button.SaveButton">
+			<Setter Property="Padding" Value="30,6" />
+		</Style>
+		<!-- at most one accent button per area -->
 		<Style Selector="Button.primary, Button.SaveButton">
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
@@ -141,7 +138,7 @@
 			</Style>
 		</Style>
 
-		<!-- darker than the accent, so the percentage printed on it stays readable -->
+		<!-- not the accent itself, so that the percentage printed on it stays readable -->
 		<Style Selector="ProgressBar">
 			<Setter Property="Foreground" Value="{DynamicResource ProgressFillBrush}" />
 		</Style>
@@ -162,7 +159,7 @@
 			<Setter Property="FontWeight" Value="SemiBold" />
 		</Style>
 
-		<!-- Grids: rows separated by space and one faint rule, never boxed cells -->
+		<!-- Grids: rows separated by one faint rule. A few dialogs with editable cells ask for boxes -->
 		<Style Selector="DataGrid">
 			<Setter Property="BorderThickness" Value="0" />
 			<Setter Property="GridLinesVisibility" Value="Horizontal" />

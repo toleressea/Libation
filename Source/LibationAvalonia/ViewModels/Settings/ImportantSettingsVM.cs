@@ -93,6 +93,7 @@ public class ImportantSettingsVM : ViewModelBase
 		config.LogLevel = LoggingLevel;
 		config.TokenStorageMethod = SelectedTokenStorageMethod;
 		config.UiLanguage = SelectedLanguage.Name;
+		config.ColorTheme = ColorTheme.Value;
 		initialTokenStorageMethod = SelectedTokenStorageMethod;
 		RefreshTokenStorageUiState();
 	}
@@ -267,6 +268,15 @@ public class ImportantSettingsVM : ViewModelBase
 	public EnumDisplay<Configuration.ColorScheme> ColorTheme
 	{
 		get => colorTheme;
-		set => this.RaiseAndSetIfChanged(ref colorTheme, value);
+		set
+		{
+			this.RaiseAndSetIfChanged(ref colorTheme, value);
+			this.RaisePropertyChanged(nameof(HasUnsavedColorTheme));
+			this.RaisePropertyChanged(nameof(EditThemeColorsTip));
+		}
 	}
+
+	/// <summary>A color theme is chosen but not saved yet, so the theme editor would open with the old one.</summary>
+	public bool HasUnsavedColorTheme => ColorTheme.Value != config.ColorTheme;
+	public string? EditThemeColorsTip => HasUnsavedColorTheme ? Strings.Important_SaveBeforeEditingColors : null;
 }

@@ -285,7 +285,7 @@
 					VerticalAlignment="Center"
 					Text="{x:Static res:Strings.Important_Color}"/>
 
-				<controls:WheelComboBox
+				<ComboBox
 					Name="ColorThemeComboBox"
 					MinWidth="120"
 					ToolTip.Tip="{x:Static res:Strings.Important_ColorTip}"
@@ -310,6 +310,9 @@
 				HorizontalAlignment="Right"
 				Padding="20,0"
 				VerticalAlignment="Stretch"
+				IsEnabled="{Binding !HasUnsavedColorTheme}"
+				ToolTip.ShowOnDisabled="True"
+				ToolTip.Tip="{Binding EditThemeColorsTip}"
 				Content="{x:Static res:Strings.Important_EditThemeColors}"
 				Click="EditThemeColors_Click"/>
 		</Grid>
