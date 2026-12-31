@@ -571,7 +571,6 @@ public partial class ProductsDisplay : UserControl
 
 		productsGrid.ColumnDisplayIndexChanged += ProductsGrid_ColumnDisplayIndexChanged;
 
-		var visibilities = Configuration.Instance.GridColumnsVisibilities;
 		foreach (var column in productsGrid.Columns)
 		{
 			var itemName = column.SortMemberPath;
@@ -584,8 +583,7 @@ public partial class ProductsDisplay : UserControl
 				Tag = column,
 			});
 
-			column.IsVisible = visibilities.TryGetValue(itemName, out var isVisible) ? isVisible
-				: !HiddenByDefault.Contains(itemName) && Configuration.Instance.GetColumnVisibility(itemName);
+			column.IsVisible = ChardonnayColumns.IsVisible(Configuration.Instance, itemName);
 		}
 
 		//We must set DisplayIndex properties in ascending order
@@ -601,9 +599,6 @@ public partial class ProductsDisplay : UserControl
 			column.DisplayIndex = displayIndices.GetValueOrDefault(itemName, productsGrid.Columns.IndexOf(column));
 		}
 	}
-
-	//Kept here because Classic shares the defaults in Configuration, and its title column doesn't show the series
-	private static readonly HashSet<string> HiddenByDefault = ["Series", "Description", "Category", "Misc"];
 
 	private void ApplyDisableColumnCustimaziton()
 	{
@@ -631,15 +626,14 @@ public partial class ProductsDisplay : UserControl
 	{
 		if (sender is not ContextMenu contextMenu)
 			return;
-		var config = Configuration.Instance;
-		var dictionary = config.GridColumnsVisibilities;
+		var visibilities = new Dictionary<string, bool>();
 
 		foreach (var mi in contextMenu.Items.OfType<MenuItem>())
 		{
 			if (mi.Tag is DataGridColumn column && mi.Header is CheckBox cbox)
 			{
 				column.IsVisible = cbox.IsChecked == true;
-				dictionary[column.SortMemberPath] = cbox.IsChecked == true;
+				visibilities[column.SortMemberPath] = cbox.IsChecked == true;
 			}
 		}
 
@@ -649,7 +643,7 @@ public partial class ProductsDisplay : UserControl
 		else
 			productsGrid.ContextMenu = null;
 
-		config.GridColumnsVisibilities = dictionary;
+		ChardonnayColumns.Save(Configuration.Instance, visibilities);
 	}
 
 	private void ProductsGrid_ColumnDisplayIndexChanged(object? sender, DataGridColumnEventArgs e)

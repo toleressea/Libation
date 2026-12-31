@@ -217,10 +217,16 @@
 						Padding="0"
 						FontSize="17"
 						VerticalAlignment="Stretch"
-						IsVisible="{Binding #filterSearchTb.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 						Click="ClearFilterButton_Click"
 						Content="×"
-						ToolTip.Tip="{x:Static res:Strings.MainWindow_ClearFilter}" />
+						ToolTip.Tip="{x:Static res:Strings.MainWindow_ClearFilter}">
+						<Button.IsVisible>
+							<MultiBinding Converter="{x:Static BoolConverters.Or}">
+								<Binding Path="#filterSearchTb.Text" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+								<Binding Path="HasActiveFilter" />
+							</MultiBinding>
+						</Button.IsVisible>
+					</Button>
 					<Button Name="filterHelpBtn" Classes="quiet" Margin="0" Width="36" Padding="0" VerticalAlignment="Stretch"
 					        Command="{Binding FilterHelpBtn}" Content="?" ToolTip.Tip="{x:Static res:Strings.MainWindow_SearchHelp}" />
 				</StackPanel>
@@ -245,9 +251,7 @@
 
 				<!-- Process Queue -->
 				<SplitView.Pane>
-					<Border Background="{DynamicResource QueuePaneBrush}">
-						<views:ProcessQueueControl DataContext="{Binding ProcessQueue, Mode=OneTime}"/>
-					</Border>
+					<views:ProcessQueueControl DataContext="{Binding ProcessQueue, Mode=OneTime}"/>
 				</SplitView.Pane>
 
 				<!-- Product Display Grid -->

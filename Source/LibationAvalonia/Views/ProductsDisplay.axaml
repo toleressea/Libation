@@ -16,7 +16,6 @@
 		<DataGrid
 			Name="productsGrid"
 			ClipboardCopyMode="IncludeHeader"
-			GridLinesVisibility="Horizontal"
 			AutoGenerateColumns="False"
 			ItemsSource="{Binding GridEntries}"
 			CanUserSortColumns="True"

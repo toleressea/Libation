@@ -28,10 +28,10 @@
 			<!-- Queue Tab -->
 			<TabItem>
 				<TabItem.Header>
-					<TextBlock FontSize="14" VerticalAlignment="Center" Text="{x:Static res:Strings.ProcessQueueControl_ProcessQueue}" />
+					<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.ProcessQueueControl_ProcessQueue}" />
 				</TabItem.Header>
 				<Grid ColumnDefinitions="*" RowDefinitions="*,88">
-					<Border Grid.Column="0" Grid.Row="0" Background="{DynamicResource QueuePaneBrush}">
+					<Border Grid.Column="0" Grid.Row="0">
 						<Panel>
 						<ScrollViewer
 							Name="scroller"
@@ -64,7 +64,7 @@
 							Text="{x:Static res:Strings.ProcessQueueControl_NothingInTheQueue}" />
 						</Panel>
 					</Border>
-					<!-- The pane is a fixed 400px, which is not enough for the settings and both buttons
+					<!-- The pane is a fixed 420px, which is not enough for the settings and both buttons
 					     on one line - Cancel All was the one that got clipped, down to "Ca". The two
 					     spinners get a full-width row of their own, and the buttons sit under them in
 					     Auto columns so that neither can be squeezed by whatever is beside it. -->
@@ -146,10 +146,10 @@
 			<!-- Log Tab -->
 			<TabItem>
 				<TabItem.Header>
-					<TextBlock FontSize="14" VerticalAlignment="Center" Text="{x:Static res:Strings.ProcessQueueControl_QueueLog}" />
+					<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.ProcessQueueControl_QueueLog}" />
 				</TabItem.Header>
 				<Grid ColumnDefinitions="*" RowDefinitions="*,Auto">
-					<Border Grid.Column="0" Grid.Row="0" Background="{DynamicResource QueuePaneBrush}">
+					<Border Grid.Column="0" Grid.Row="0">
 						<DataGrid AutoGenerateColumns="False" ItemsSource="{Binding LogEntries}">
 							<DataGrid.Columns>
 								<DataGridTextColumn SortMemberPath="LogDate" Header="{x:Static res:Strings.ProcessQueueControl_Timestamp}" CanUserSort="True" Binding="{Binding LogDateString}" Width="90"/>

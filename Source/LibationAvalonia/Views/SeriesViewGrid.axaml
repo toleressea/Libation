@@ -12,7 +12,6 @@
 	
 	<DataGrid
 		ClipboardCopyMode="IncludeHeader"
-		GridLinesVisibility="Horizontal"
 		AutoGenerateColumns="False"
 		ItemsSource="{Binding SeriesEntries}"
 		CanUserSortColumns="True"

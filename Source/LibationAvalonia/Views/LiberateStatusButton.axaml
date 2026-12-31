@@ -3,10 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 xmlns:vm="clr-namespace:LibationAvalonia.ViewModels"
              mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="200" MinWidth="37" MinHeight="40"
 			 Background="Transparent"
-			 x:DataType="vm:LiberateStatusButtonViewModel"
              x:Class="LibationAvalonia.Views.LiberateStatusButton">
 
 	<UserControl.Resources>
@@ -67,28 +65,29 @@
 		VerticalAlignment="Stretch"
 		HorizontalContentAlignment="Center"
 		Padding="0"
-		IsEnabled="{Binding	IsButtonEnabled}" Click="Button_Click" >
+		Click="Button_Click" >
 
-		<Panel>
-			<Viewbox Name="seriesMark" Width="14" Height="14" IsVisible="False">
-				<Path Name="chevron" Classes="outline" Stretch="None" Fill="{x:Null}" Width="16" Height="16" Data="M5,2 L11,8 L5,14" />
-			</Viewbox>
-
-			<StackPanel Name="bookMark" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-				<Viewbox Height="46" Stretch="Uniform">
-					<Grid Name="glass" Width="32" Height="46">
-						<Path Name="wine" Stretch="None" VerticalAlignment="Top" Fill="{DynamicResource AccentFillBrush}" Data="{StaticResource GlassBowl}" />
-						<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassBowl}" />
-						<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassStem}" />
-						<TextBlock Name="errorMark" IsVisible="False" Text="!" FontSize="16" FontWeight="SemiBold" Margin="0,3,0,0"
-						           HorizontalAlignment="Center" VerticalAlignment="Top" Foreground="{DynamicResource SystemErrorTextColor}" />
-					</Grid>
+		<!-- drawn for a cell at normal grid size, and scaled with it -->
+		<Viewbox Stretch="Uniform">
+			<Panel Width="78" Height="74">
+				<Viewbox Name="seriesMark" Width="14" Height="14" IsVisible="False">
+					<Path Name="chevron" Classes="outline" Stretch="None" Fill="{x:Null}" Width="16" Height="16" Data="M5,2 L11,8 L5,14" />
 				</Viewbox>
-				<StackPanel Name="marks" VerticalAlignment="Center" Spacing="3">
-					<TextBlock Name="plusMark" Classes="mark" Text="{x:Static res:Strings.LiberateStatusButton_Plus}" IsVisible="False" />
-					<TextBlock Name="pdfMark" Classes="mark" Text="{x:Static res:Strings.LiberateStatusButton_Pdf}" IsVisible="False" />
+
+				<StackPanel Name="bookMark" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+						<Grid Name="glass" Width="32" Height="46">
+							<Path Name="wine" Stretch="None" VerticalAlignment="Top" Fill="{DynamicResource AccentFillBrush}" Data="{StaticResource GlassBowl}" />
+							<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassBowl}" />
+							<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassStem}" />
+							<TextBlock Name="errorMark" IsVisible="False" Text="!" FontSize="16" FontWeight="SemiBold" Margin="0,3,0,0"
+							           HorizontalAlignment="Center" VerticalAlignment="Top" Foreground="{DynamicResource SystemErrorTextColor}" />
+						</Grid>
+					<StackPanel Name="marks" VerticalAlignment="Center" Spacing="3">
+						<TextBlock Name="plusMark" Classes="mark" Text="{x:Static res:Strings.LiberateStatusButton_Plus}" IsVisible="False" />
+						<TextBlock Name="pdfMark" Classes="mark" Text="{x:Static res:Strings.LiberateStatusButton_Pdf}" IsVisible="False" />
+					</StackPanel>
 				</StackPanel>
-			</StackPanel>
-		</Panel>
+			</Panel>
+		</Viewbox>
 	</Button>
 </UserControl>

@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using DataLayer;
-using LibationAvalonia.ViewModels;
 using LibationUiBase.GridView;
 using System;
 
@@ -39,12 +38,9 @@ public partial class LiberateStatusButton : UserControl
 	public bool Expanded { get => GetValue(ExpandedProperty); set => SetValue(ExpandedProperty, value); }
 	public bool IsPlus { get => GetValue(IsPlusProperty); set => SetValue(IsPlusProperty, value); }
 
-	private readonly LiberateStatusButtonViewModel viewModel = new();
-
 	public LiberateStatusButton()
 	{
 		InitializeComponent();
-		button.DataContext = viewModel;
 
 		DataContextChanged += LiberateStatusButton_DataContextChanged;
 		UpdateGlass();
@@ -62,8 +58,6 @@ public partial class LiberateStatusButton : UserControl
 
 	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
 	{
-		viewModel.IsButtonEnabled = BookStatus is not LiberatedStatus.Error && (!IsUnavailable || (BookStatus is LiberatedStatus.Liberated && PdfStatus is null or LiberatedStatus.Liberated));
-
 		base.OnPropertyChanged(change);
 
 		if (change.Property == BookStatusProperty || change.Property == PdfStatusProperty || change.Property == IsUnavailableProperty
@@ -81,15 +75,18 @@ public partial class LiberateStatusButton : UserControl
 		bookMark.IsVisible = !IsSeries;
 		chevron.Data = Geometry.Parse(Expanded ? "M2,5 L8,11 L14,5" : "M5,2 L11,8 L5,14");
 
-		glass.Classes.Set("full", BookStatus is LiberatedStatus.Liberated);
-		glass.Classes.Set("half", BookStatus is LiberatedStatus.PartialDownload);
-		glass.Classes.Set("error", BookStatus is LiberatedStatus.Error);
-		glass.Classes.Set("unavailable", IsUnavailable);
-		errorMark.IsVisible = BookStatus is LiberatedStatus.Error;
+		var shown = StatusGlass.Of(BookStatus, PdfStatus, IsUnavailable, IsPlus);
+		button.IsEnabled = shown.CanClick;
 
-		pdfMark.IsVisible = PdfStatus is not null;
-		pdfMark.Classes.Set("have", PdfStatus is LiberatedStatus.Liberated);
-		plusMark.IsVisible = IsPlus;
+		glass.Classes.Set("full", shown.Fill is GlassFill.Full);
+		glass.Classes.Set("half", shown.Fill is GlassFill.Half);
+		glass.Classes.Set("error", shown.IsError);
+		glass.Classes.Set("unavailable", IsUnavailable);
+		errorMark.IsVisible = shown.IsError;
+
+		pdfMark.IsVisible = shown.PdfDownloaded is not null;
+		pdfMark.Classes.Set("have", shown.PdfDownloaded is true);
+		plusMark.IsVisible = shown.ShowPlus;
 		marks.IsVisible = pdfMark.IsVisible || plusMark.IsVisible;
 	}
 }
