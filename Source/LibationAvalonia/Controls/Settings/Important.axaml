@@ -255,7 +255,7 @@
 
 		<Grid
 			Grid.Row="6"
-			ColumnDefinitions="Auto,Auto,*"
+			ColumnDefinitions="Auto,Auto,Auto,Auto,*"
 			Margin="10"
 			VerticalAlignment="Bottom">
 			<TextBlock
@@ -271,9 +271,24 @@
 				MinWidth="80"
 				SelectedItem="{Binding ThemeVariant, Mode=TwoWay}"
 				ItemsSource="{Binding Themes}"/>
+
+			<TextBlock
+				Grid.Column="2"
+				FontSize="16"
+				Margin="25,0,15,0"
+				VerticalAlignment="Center"
+				Text="Color:"/>
+
+			<controls:WheelComboBox
+				Name="ColorThemeComboBox"
+				Grid.Column="3"
+				MinWidth="120"
+				ToolTip.Tip="Choosing a color replaces any colors you edited yourself."
+				SelectedItem="{Binding ColorTheme, Mode=TwoWay}"
+				ItemsSource="{Binding ColorThemes}"/>
 			
 			<Button
-				Grid.Column="2"
+				Grid.Column="4"
 				HorizontalAlignment="Right"
 				Padding="20,0"
 				VerticalAlignment="Stretch"

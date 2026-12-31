@@ -38,7 +38,6 @@ public class App : Application
 
 	/// <summary>Set when the user accepted the offer to start Libation again. Read by <see cref="Program"/> after shutdown.</summary>
 	public static bool RestartRequested { get; private set; }
-	public static ChardonnayTheme? DefaultThemeColors { get; private set; }
 	public static MainWindow? MainWindow { get; private set; }
 	public static Uri AssetUriBase { get; } = new("avares://Libation/Assets/");
 	public static new Application Current => Application.Current ?? throw new InvalidOperationException("The Avalonia app hasn't started yet.");
@@ -50,7 +49,8 @@ public class App : Application
 
 	public override void OnFrameworkInitializationCompleted()
 	{
-		DefaultThemeColors = ChardonnayTheme.GetLiveTheme();
+		// setup and error dialogs can open before the saved theme is read
+		ColorThemes.Create(default).ApplyTheme(ThemeVariant.Default);
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
@@ -207,6 +207,7 @@ public class App : Application
 	private static void ShowMainWindow(IClassicDesktopStyleApplicationLifetime desktop)
 	{
 		Configuration.Instance.PropertyChanged += ThemeVariant_PropertyChanged;
+		Configuration.Instance.PropertyChanged += ColorTheme_PropertyChanged;
 		Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
 		OnActualThemeVariantChanged(Current, EventArgs.Empty);
 
@@ -221,6 +222,21 @@ public class App : Application
 	[PropertyChangeFilter(nameof(ThemeVariant))]
 	private static void ThemeVariant_PropertyChanged(object sender, PropertyChangedEventArgsEx e)
 		=> OpenAndApplyTheme(e.NewValue as Configuration.Theme? ?? Configuration.Theme.System);
+
+	[PropertyChangeFilter(nameof(Configuration.ColorTheme))]
+	private static void ColorTheme_PropertyChanged(object sender, PropertyChangedEventArgsEx e)
+	{
+		if (e.NewValue is not Configuration.ColorScheme colorTheme)
+			return;
+
+		using ChardonnayThemePersister? themePersister = ChardonnayThemePersister.Create();
+		if (themePersister is null)
+			return;
+
+		ColorThemes.CopyTo(colorTheme, themePersister.Target);
+		themePersister.Target.Save();
+		themePersister.Target.ApplyTheme(Configuration.Instance.ThemeVariant);
+	}
 
 	private static void OnActualThemeVariantChanged(object? sender, EventArgs e)
 		=> OpenAndApplyTheme(Configuration.Instance.ThemeVariant);

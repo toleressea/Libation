@@ -6,6 +6,7 @@ using LibationAvalonia.Dialogs;
 using LibationAvalonia.ViewModels.Settings;
 using LibationFileManager;
 using LibationUiBase;
+using System;
 using System.Linq;
 
 namespace LibationAvalonia.Controls.Settings;
@@ -22,6 +23,7 @@ public partial class Important : UserControl
 		}
 
 		ThemeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
+		ColorThemeComboBox.SelectionChanged += ColorThemeComboBox_SelectionChanged;
 	}
 
 	private async void ExportMasterKey_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -118,18 +120,25 @@ public partial class Important : UserControl
 	}
 
 	private void ThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+		=> ChangeTheme(ThemeComboBox, ThemeComboBox_SelectionChanged,
+			() => Configuration.Instance.ThemeVariant = ViewModel?.ThemeVariant.Value ?? Configuration.Theme.System);
+
+	private void ColorThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+		=> ChangeTheme(ColorThemeComboBox, ColorThemeComboBox_SelectionChanged,
+			() => Configuration.Instance.ColorTheme = ViewModel?.ColorTheme.Value ?? Configuration.ColorScheme.Blue);
+
+	private static void ChangeTheme(ComboBox comboBox, EventHandler<SelectionChangedEventArgs> handler, Action apply)
 	{
 		//Remove the combo box before changing the theme, then re-add it.
 		//This is a workaround to a crash that will happen if the theme
 		//is changed while the combo box is open
-		ThemeComboBox.SelectionChanged -= ThemeComboBox_SelectionChanged;
-		var parent = ThemeComboBox.Parent as Panel;
-		if (parent?.Children.Remove(ThemeComboBox) ?? false)
+		comboBox.SelectionChanged -= handler;
+		var parent = comboBox.Parent as Panel;
+		if (parent?.Children.Remove(comboBox) ?? false)
 		{
-
-			Configuration.Instance.ThemeVariant = ViewModel?.ThemeVariant.Value ?? Configuration.Theme.System;
-			parent.Children.Add(ThemeComboBox);
+			apply();
+			parent.Children.Add(comboBox);
 		}
-		ThemeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
+		comboBox.SelectionChanged += handler;
 	}
 }

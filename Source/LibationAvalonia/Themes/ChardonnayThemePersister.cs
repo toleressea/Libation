@@ -9,7 +9,7 @@ namespace LibationAvalonia.Themes;
 
 public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 {
-	public static string jsonPath = System.IO.Path.Combine(Configuration.Instance.LibationFiles.Location, "CellarTheme.json");
+	public static string jsonPath = System.IO.Path.Combine(Configuration.Instance.LibationFiles.Location, "ColorTheme.json");
 
 	public ChardonnayThemePersister(string path)
 		: base(path, null) { }
@@ -25,7 +25,7 @@ public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 		{
 			return System.IO.File.Exists(jsonPath)
 				? new ChardonnayThemePersister(jsonPath)
-				: new ChardonnayThemePersister(ChardonnayTheme.GetLiveTheme(), jsonPath);
+				: new ChardonnayThemePersister(ColorThemes.Create(Configuration.Instance.ColorTheme), jsonPath);
 		}
 		catch (Exception ex)
 		{
@@ -33,7 +33,7 @@ public class ChardonnayThemePersister : JsonFilePersister<ChardonnayTheme>
 			{
 				Serilog.Log.Logger.Error(ex, $"Failed to open {jsonPath}. Overwriting with empty file.");
 				FileUtility.SaferDelete(jsonPath);
-				return new ChardonnayThemePersister(ChardonnayTheme.GetLiveTheme(), jsonPath);
+				return new ChardonnayThemePersister(ColorThemes.Create(Configuration.Instance.ColorTheme), jsonPath);
 			}
 			catch (Exception ex2)
 			{

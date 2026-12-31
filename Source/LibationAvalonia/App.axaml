@@ -29,6 +29,7 @@
 			<CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
 			<CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
 
+			<!-- startup replaces these colors with the selected theme from ColorThemes.cs, but only for keys listed here -->
 			<ResourceDictionary.ThemeDictionaries>
 				<ResourceDictionary x:Key="Light">
 					<SolidColorBrush x:Key="SeriesEntryGridBackgroundBrush" Opacity="0.5" Color="#D3DDD1" />
@@ -39,9 +40,9 @@
 					<SolidColorBrush x:Key="HyperlinkVisited" Color="#5F6B2E" />
 					<SolidColorBrush x:Key="CancelRed" Color="#A33A2C" />
 					<SolidColorBrush x:Key="IconFill" Color="#34473E" />
-					<SolidColorBrush x:Key="WineBrush" Color="#C79A12" />
-					<SolidColorBrush x:Key="WineHoverBrush" Color="#D8AE2E" />
-					<SolidColorBrush x:Key="OnWineBrush" Color="#1C2B25" />
+					<SolidColorBrush x:Key="AccentFillBrush" Color="#C79A12" />
+					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#D8AE2E" />
+					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#1C2B25" />
 					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#52675C" />
 					<SolidColorBrush x:Key="RowRuleBrush" Color="#D5DED3" />
 					<SolidColorBrush x:Key="ProgressFillBrush" Color="#E0BE55" />
@@ -60,9 +61,9 @@
 					<SolidColorBrush x:Key="HyperlinkVisited" Color="#C3B27A" />
 					<SolidColorBrush x:Key="CancelRed" Color="#8C3E33" />
 					<SolidColorBrush x:Key="IconFill" Color="#CBD3C8" />
-					<SolidColorBrush x:Key="WineBrush" Color="#E2C45C" />
-					<SolidColorBrush x:Key="WineHoverBrush" Color="#EFD57A" />
-					<SolidColorBrush x:Key="OnWineBrush" Color="#1C2B25" />
+					<SolidColorBrush x:Key="AccentFillBrush" Color="#E2C45C" />
+					<SolidColorBrush x:Key="AccentFillHoverBrush" Color="#EFD57A" />
+					<SolidColorBrush x:Key="OnAccentFillBrush" Color="#1C2B25" />
 					<SolidColorBrush x:Key="GlassOutlineBrush" Color="#9FB0A5" />
 					<SolidColorBrush x:Key="RowRuleBrush" Color="#2C4037" />
 					<SolidColorBrush x:Key="ProgressFillBrush" Color="#806B2A" />
@@ -82,64 +83,8 @@
 		<StyleInclude Source="/Assets/LibationVectorIcons.xaml"/>
 		<FluentTheme>
 			<FluentTheme.Palettes>
-				<ColorPaletteResources x:Key="Light"
-					Accent="#7A5C00"
-					RegionColor="#EDF1E9"
-					ErrorText="#A33A2C"
-					AltHigh="#FBFCF9"
-					AltMediumHigh="#CCFBFCF9"
-					AltMedium="#99FBFCF9"
-					AltMediumLow="#66FBFCF9"
-					AltLow="#33FBFCF9"
-					BaseHigh="#1C2B25"
-					BaseMediumHigh="#34473E"
-					BaseMedium="#52675C"
-					BaseMediumLow="#7D9086"
-					BaseLow="#C3CEC4"
-					ChromeAltLow="#1C2B25"
-					ChromeBlackHigh="#0E1613"
-					ChromeBlackMedium="#CC0E1613"
-					ChromeBlackMediumLow="#660E1613"
-					ChromeBlackLow="#330E1613"
-					ChromeDisabledHigh="#DCE3DA"
-					ChromeDisabledLow="#7D9086"
-					ChromeGray="#7D9086"
-					ChromeHigh="#B4C1B6"
-					ChromeLow="#E1E8DE"
-					ChromeMedium="#E6ECE3"
-					ChromeMediumLow="#FBFCF9"
-					ChromeWhite="#FFFFFF"
-					ListLow="#E2E9DF"
-					ListMedium="#D3DDD1" />
-				<ColorPaletteResources x:Key="Dark"
-					Accent="#E2C45C"
-					RegionColor="#1C2B25"
-					ErrorText="#E58A7B"
-					AltHigh="#1C2B25"
-					AltMediumHigh="#CC1C2B25"
-					AltMedium="#991C2B25"
-					AltMediumLow="#661C2B25"
-					AltLow="#331C2B25"
-					BaseHigh="#EAEDE2"
-					BaseMediumHigh="#CBD3C8"
-					BaseMedium="#9FB0A5"
-					BaseMediumLow="#6F8478"
-					BaseLow="#3A5046"
-					ChromeAltLow="#EAEDE2"
-					ChromeBlackHigh="#0E1613"
-					ChromeBlackMedium="#CC0E1613"
-					ChromeBlackMediumLow="#660E1613"
-					ChromeBlackLow="#330E1613"
-					ChromeDisabledHigh="#24352E"
-					ChromeDisabledLow="#6F8478"
-					ChromeGray="#6F8478"
-					ChromeHigh="#4A6457"
-					ChromeLow="#15211C"
-					ChromeMedium="#22332C"
-					ChromeMediumLow="#283A32"
-					ChromeWhite="#FFFFFF"
-					ListLow="#263830"
-					ListMedium="#324840" />
+				<ColorPaletteResources x:Key="Light" />
+				<ColorPaletteResources x:Key="Dark" />
 			</FluentTheme.Palettes>
 		</FluentTheme>
 
@@ -167,19 +112,19 @@
 		<Style Selector="Button">
 			<Setter Property="CornerRadius" Value="6" />
 			<Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-				<Setter Property="BorderBrush" Value="{DynamicResource WineBrush}" />
+				<Setter Property="BorderBrush" Value="{DynamicResource AccentFillBrush}" />
 				<Setter Property="BorderThickness" Value="2" />
 			</Style>
 		</Style>
 		<Style Selector="Button.primary, Button.SaveButton">
 			<Setter Property="FontWeight" Value="SemiBold" />
 			<Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-				<Setter Property="Background" Value="{DynamicResource WineBrush}" />
-				<Setter Property="Foreground" Value="{DynamicResource OnWineBrush}" />
+				<Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+				<Setter Property="Foreground" Value="{DynamicResource OnAccentFillBrush}" />
 			</Style>
 			<Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-				<Setter Property="Background" Value="{DynamicResource WineHoverBrush}" />
-				<Setter Property="Foreground" Value="{DynamicResource OnWineBrush}" />
+				<Setter Property="Background" Value="{DynamicResource AccentFillHoverBrush}" />
+				<Setter Property="Foreground" Value="{DynamicResource OnAccentFillBrush}" />
 			</Style>
 			<Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
 				<Setter Property="Opacity" Value="0.45" />
@@ -204,7 +149,7 @@
 			<Setter Property="FontSize" Value="14" />
 			<Setter Property="Foreground" Value="{DynamicResource SystemBaseMediumColor}" />
 			<Style Selector="^:selected /template/ Border#PART_SelectedPipe">
-				<Setter Property="Background" Value="{DynamicResource WineBrush}" />
+				<Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
 			</Style>
 		</Style>
 		<Style Selector="TabItem > TextBlock">

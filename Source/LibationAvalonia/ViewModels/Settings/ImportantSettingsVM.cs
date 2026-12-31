@@ -18,6 +18,7 @@ namespace LibationAvalonia.ViewModels.Settings;
 public class ImportantSettingsVM : ViewModelBase
 {
 	private EnumDisplay<Configuration.Theme> themeVariant;
+	private EnumDisplay<Configuration.ColorScheme> colorTheme;
 	private readonly Configuration config;
 	private bool encryptTokens;
 	private bool plaintextWarningVisible;
@@ -44,6 +45,7 @@ public class ImportantSettingsVM : ViewModelBase
 		GridFontScaleFactor = scaleFactorToLinearRange(config.GridFontScaleFactor);
 
 		themeVariant = Themes.Single(v => v.Value == config.ThemeVariant);
+		colorTheme = ColorThemes.SingleOrDefault(v => v.Value == config.ColorTheme) ?? ColorThemes[0];
 
 		initialTokenStorageMethod = config.TokenStorageMethod;
 		osSecretStoreAvailable = IdentityTokenStorageWiring.IsOsSecretStoreAvailable(out var unavailableReason);
@@ -177,6 +179,10 @@ public class ImportantSettingsVM : ViewModelBase
 		= Enum.GetValues<Configuration.Theme>()
 		.Select(v => new EnumDisplay<Configuration.Theme>(v))
 		.ToArray();
+	public EnumDisplay<Configuration.ColorScheme>[] ColorThemes { get; }
+		= Enum.GetValues<Configuration.ColorScheme>()
+		.Select(v => new EnumDisplay<Configuration.ColorScheme>(v))
+		.ToArray();
 
 	public string EncryptTokensText { get; } = TokenStorageSettingsUi.CheckboxText;
 	public string PlaintextWarningText { get; } = TokenStorageSettingsUi.PlaintextWarningText;
@@ -245,5 +251,11 @@ public class ImportantSettingsVM : ViewModelBase
 	{
 		get => themeVariant;
 		set => this.RaiseAndSetIfChanged(ref themeVariant, value);
+	}
+
+	public EnumDisplay<Configuration.ColorScheme> ColorTheme
+	{
+		get => colorTheme;
+		set => this.RaiseAndSetIfChanged(ref colorTheme, value);
 	}
 }

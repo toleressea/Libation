@@ -130,10 +130,7 @@ public partial class ThemePickerDialog : DialogWindow
 		=> ResetTheme(ExistingTheme);
 
 	public void LoadDefaultColors()
-	{
-		if (App.DefaultThemeColors is ChardonnayTheme defaults)
-			ResetTheme(defaults);
-	}
+		=> ResetTheme(ColorThemes.Create(LibationFileManager.Configuration.Instance.ColorTheme));
 
 	public new async Task SaveAndCloseAsync()
 	{

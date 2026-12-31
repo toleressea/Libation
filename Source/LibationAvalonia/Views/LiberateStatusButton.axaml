@@ -49,7 +49,7 @@
 			<Setter Property="Foreground" Value="{DynamicResource SystemBaseMediumColor}" />
 		</Style>
 		<Style Selector="TextBlock.mark.have">
-			<Setter Property="Foreground" Value="{DynamicResource WineBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AccentFillBrush}" />
 		</Style>
 
 		<Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
@@ -76,7 +76,7 @@
 			<StackPanel Name="bookMark" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
 				<Viewbox Height="46" Stretch="Uniform">
 					<Grid Name="glass" Width="32" Height="46">
-						<Path Name="wine" Stretch="None" VerticalAlignment="Top" Fill="{DynamicResource WineBrush}" Data="{StaticResource GlassBowl}" />
+						<Path Name="wine" Stretch="None" VerticalAlignment="Top" Fill="{DynamicResource AccentFillBrush}" Data="{StaticResource GlassBowl}" />
 						<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassBowl}" />
 						<Path Classes="outline" Stretch="None" VerticalAlignment="Top" Fill="{x:Null}" Data="{StaticResource GlassStem}" />
 						<TextBlock Name="errorMark" IsVisible="False" Text="!" FontSize="16" FontWeight="SemiBold" Margin="0,3,0,0"

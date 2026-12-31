@@ -183,6 +183,9 @@ public partial class Configuration
 	[Description("Libation's display color theme")]
 	public Theme ThemeVariant { get => GetNonString(defaultValue: Theme.System); set => SetNonString(value); }
 
+	[Description("Libation's built-in color theme")]
+	public ColorScheme ColorTheme { get => GetNonString(defaultValue: ColorScheme.Blue); set => SetNonString(value); }
+
 	[Description("Allow Libation to fix up audiobook metadata")]
 	public bool AllowLibationFixup { get => GetNonString(defaultValue: true); set => SetNonString(value); }
 
@@ -341,6 +344,15 @@ public partial class Configuration
 		System = 0,
 		Light = 1,
 		Dark = 2
+	}
+
+	[JsonConverter(typeof(StringEnumConverter))]
+	public enum ColorScheme
+	{
+		Blue = 0,
+		Green = 1,
+		Red = 2,
+		Charcoal = 3
 	}
 
 	[JsonConverter(typeof(StringEnumConverter))]
