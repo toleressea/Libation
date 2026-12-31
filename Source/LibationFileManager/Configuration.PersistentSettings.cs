@@ -254,7 +254,11 @@ public partial class Configuration
 	public int LameVBRQuality { get => GetNonString(defaultValue: 2); set => SetNonString(value); }
 
 	private static readonly EquatableDictionary<string, bool> DefaultColumns = new([
+		new ("Series", false),
 		new ("SeriesOrder", false),
+		new ("Description", false),
+		new ("Category", false),
+		new ("Misc", false),
 		new ("LastDownload", false),
 		new ("IsSpatial", false),
 		new ("IncludedUntil", false),

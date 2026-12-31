@@ -10,6 +10,7 @@
 			<Grid.Styles>
 				<Style Selector="StackPanel > TextBlock">
 					<Setter Property="Padding" Value="0,0,-2,0" />
+					<Setter Property="Foreground" Value="{DynamicResource WineBrush}" />
 				</Style>
 			</Grid.Styles>
 

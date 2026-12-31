@@ -210,9 +210,9 @@ public partial class ProductsDisplay : UserControl
 
 	private void setFontScale(double scaleFactor)
 	{
-		const double TextBlockFontSize = 11;
-		const double H1FontSize = 14;
-		const double H2FontSize = 12;
+		const double TextBlockFontSize = 13;
+		const double H1FontSize = 16.5;
+		const double H2FontSize = 13;
 
 		fontSizeSetter.Value = TextBlockFontSize * scaleFactor;
 		fontSizeH1Setter.Value = H1FontSize * scaleFactor;
@@ -228,9 +228,9 @@ public partial class ProductsDisplay : UserControl
 
 	private void setGridScale(double scaleFactor)
 	{
-		const float BaseRowHeight = 80;
-		const float BaseLiberateWidth = 75;
-		const float BaseCoverWidth = 80;
+		const float BaseRowHeight = 88;
+		const float BaseLiberateWidth = 92;
+		const float BaseCoverWidth = 88;
 
 		foreach (var column in productsGrid.Columns)
 		{
