@@ -110,7 +110,9 @@
 								BookStatus="{Binding Liberate.BookStatus}"
 								PdfStatus="{Binding Liberate.PdfStatus}"
 								IsUnavailable="{Binding Liberate.IsUnavailable}"
-								ButtonImage="{Binding Liberate.ButtonImage}"
+								IsSeries="{Binding Liberate.IsSeries}"
+								Expanded="{Binding Liberate.Expanded}"
+								IsPlus="{Binding LibraryBook.IsAudiblePlus}"
 								Click="LiberateButton_Click" />
 						</DataTemplate>
 					</DataGridTemplateColumn.CellTemplate>
