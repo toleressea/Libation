@@ -10,6 +10,7 @@ using ReactiveUI.Avalonia;
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
 namespace LibationAvalonia;
@@ -77,12 +78,13 @@ static class Program
 				// Prevent a second instance from racing on the same database, search index, and log file.
 				// Hold the lock for the whole process; skip all database access when we are not the first
 				// instance so the running copy's state is never touched. See issue #1931.
-				SingleInstanceLock = SingleInstance.TryAcquire(config.LibationFiles.Location);
+				SingleInstanceLock = AcquireInstanceLock(config);
 				App.IsAnotherInstanceRunning = !SingleInstanceLock.IsFirstInstance;
 
 				if (SingleInstanceLock.IsFirstInstance && config.LibationFiles.SettingsAreValid)
 				{
 					App.RunMigrations(config);
+					ApplyUiLanguage(config);
 					StartupAssemblyBootstrap.PrepareForBackgroundDataAccess();
 					App.LibraryTask = Task.Run(() => DbContexts.GetLibrary_Flat_NoTracking(includeParents: true));
 					_ = LibationUiBase.StartupTempCleanup.RunInBackground(App.LibraryTask);
@@ -91,10 +93,14 @@ static class Program
 
 			BuildAvaloniaApp()?.StartWithClassicDesktopLifetime([], ShutdownMode.OnExplicitShutdown);
 
-			// After the lifetime ends, so the new process starts into a folder this one has finished with
-			// and does not race it for the single-instance lock.
+			// After the lifetime ends, so the new process starts into a folder this one has finished with.
 			if (App.RestartRequested)
-				InstallRelauncher.TryRelaunch();
+			{
+				if (App.StartupRecoveryNotice is null)
+					Restart();
+				else
+					InstallRelauncher.TryRelaunch();
+			}
 		}
 		catch (Exception ex)
 		{
@@ -108,6 +114,27 @@ static class Program
 			LogAndShowCrashMessage(ex);
 		}
 	}
+
+	/// <summary>
+	/// Kept out of <see cref="Main"/> so Main names no type that is new in LibationUiBase. If an interrupted
+	/// upgrade left an old LibationUiBase.dll behind, the failure then comes from this call, after the recovery
+	/// check, and the crash handler can still roll back. See issue #2001. Call it after settings are loaded.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static void ApplyUiLanguage(Configuration config) => LibationUiBase.UiLanguage.Apply(config.UiLanguage);
+
+	/// <summary>
+	/// A restarted Libation starts while the old one is still closing, so it waits for the lock instead of
+	/// reporting that Libation is already running. Kept out of <see cref="Main"/> for the same reason as
+	/// <see cref="ApplyUiLanguage"/>.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static SingleInstance AcquireInstanceLock(Configuration config)
+		=> SingleInstance.TryAcquire(config.LibationFiles.Location, InstallRelauncher.PreviousInstanceTimeout);
+
+	/// <summary>Kept out of <see cref="Main"/> for the same reason as <see cref="ApplyUiLanguage"/>.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static void Restart() => InstallRelauncher.TryRestart();
 
 	public static AppBuilder? BuildAvaloniaApp()
 	{

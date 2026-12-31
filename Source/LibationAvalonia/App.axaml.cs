@@ -15,11 +15,13 @@ using LibationAvalonia.Views;
 using LibationFileManager;
 using LibationUiBase;
 using LibationUiBase.Forms;
+using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using LibationUiBase.Resources;
 
 namespace LibationAvalonia;
 
@@ -38,6 +40,13 @@ public class App : Application
 
 	/// <summary>Set when the user accepted the offer to start Libation again. Read by <see cref="Program"/> after shutdown.</summary>
 	public static bool RestartRequested { get; private set; }
+
+	/// <summary>Closes the main window, which shuts the app down, and starts Libation again.</summary>
+	public static void Restart()
+	{
+		RestartRequested = true;
+		MainWindow?.Close();
+	}
 	public static MainWindow? MainWindow { get; private set; }
 	public static Uri AssetUriBase { get; } = new("avares://Libation/Assets/");
 	public static new Application Current => Application.Current ?? throw new InvalidOperationException("The Avalonia app hasn't started yet.");
@@ -73,14 +82,13 @@ public class App : Application
 			{
 				_ = ShowThenShutdownAsync(
 					desktop,
-					"Libation is already running.\r\n\r\n"
-						+ "Please use the Libation window that is already open. Running more than one copy of "
-						+ "Libation against the same folder at the same time can corrupt your library.",
-					"Libation is already running");
+					Strings.App_LibationIsAlreadyRunningPleaseUse,
+					Strings.App_LibationIsAlreadyRunning);
 				base.OnFrameworkInitializationCompleted();
 				return;
 			}
 
+			TranslateSharedText();
 			BadBookActionDialogBase.ShowAsyncImpl = (owner, message, caption) =>
 				Dialogs.BadBookActionDialog.ShowAsync(owner as Window, message, caption);
 
@@ -98,6 +106,13 @@ public class App : Application
 
 		base.OnFrameworkInitializationCompleted();
 	}
+
+	/// <summary>
+	/// The text Libation shares with Classic and the CLI is English unless an app asks for translations. Kept out of
+	/// the caller so that no type new in FileManager is named before the recovery check above. See issue #2001.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static void TranslateSharedText() => FileManager.Resources.CoreStrings.Culture = null;
 
 	/// <summary>
 	/// Reports the rollback and shuts down. When the restored install is worth going back into, the user is
@@ -171,7 +186,7 @@ public class App : Application
 		}
 		else
 		{
-			await MessageBox.Show("Initial set up cancelled.", "Cancelled", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			await MessageBox.Show(Strings.App_InitialSetUpCancelled, Strings.App_Cancelled, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			desktop.Shutdown(-1);
 		}
 	}
@@ -280,10 +295,8 @@ public class App : Application
 			Serilog.Log.Logger.Error(ex, "Failed to load library at startup");
 			await MessageBox.Show(
 				mainWindow,
-				"Libation could not load your library, so the library view will be empty for this session. "
-					+ "Restarting Libation may resolve it. If this keeps happening, your library database or your "
-					+ "computer's memory or disk may be corrupted.",
-				"Error loading library",
+				Strings.App_LibationCouldNotLoadYourLibrary,
+				Strings.App_ErrorLoadingLibrary,
 				MessageBoxButtons.OK,
 				MessageBoxIcon.Error);
 			await showEmptyLibraryAsync();

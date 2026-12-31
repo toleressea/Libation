@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using LibationUiBase.Resources;
 
 namespace LibationUiBase.ProcessQueue;
 
@@ -65,7 +66,7 @@ public class ProcessBookViewModel : ReactiveObject
 	public string? Author { get => field; set => RaiseAndSetIfChanged(ref field, value); }
 	public string? Title { get => field; set => RaiseAndSetIfChanged(ref field, value); }
 	public int Progress { get => field; protected set => RaiseAndSetIfChanged(ref field, value); }
-	public TimeSpan TimeRemaining { get => field; set { RaiseAndSetIfChanged(ref field, value); ETA = $"ETA: {value:mm\\:ss}"; } }
+	public TimeSpan TimeRemaining { get => field; set { RaiseAndSetIfChanged(ref field, value); ETA = string.Format(Strings.ProcessBookViewModel_ETA, value); } }
 	public string? ETA { get => field; private set => RaiseAndSetIfChanged(ref field, value); }
 	public object? Cover { get => field; protected set => RaiseAndSetIfChanged(ref field, value); }
 	public bool IsFinished => Status is not ProcessBookStatus.Queued and not ProcessBookStatus.Working;
@@ -86,21 +87,21 @@ public class ProcessBookViewModel : ReactiveObject
 
 	public string StatusText => StatusOverride ?? (Result, LibraryBook.IsAudiblePlus) switch
 	{
-		(ProcessBookResult.Success, _) => "Finished",
-		(ProcessBookResult.Cancelled, _) => "Cancelled",
-		(ProcessBookResult.ValidationFail, _) => "Validation fail",
-		(ProcessBookResult.FailedRetry, _) => "Error, will retry later",
-		(ProcessBookResult.FailedSkip, _) => "Error, Skipping",
-		(ProcessBookResult.FailedAbort, _) => "Error, Abort",
-		(ProcessBookResult.LicenseDenied, true) => "License denied (Plus; often temporary)",
-		(ProcessBookResult.LicenseDenied, false) => "License Denied",
-		(ProcessBookResult.LicenseDeniedPossibleOutage, _) => "Possible Service Interruption",
-		(ProcessBookResult.LicenseDeniedThrottled, _) => "License denied (throttled)",
-		(ProcessBookResult.LicenseDeniedThrottledRecovered, _) => "License denied (re-login needed)",
+		(ProcessBookResult.Success, _) => Strings.ProcessBookViewModel_Finished,
+		(ProcessBookResult.Cancelled, _) => Strings.ProcessBookViewModel_Cancelled,
+		(ProcessBookResult.ValidationFail, _) => Strings.ProcessBookViewModel_ValidationFail,
+		(ProcessBookResult.FailedRetry, _) => Strings.ProcessBookViewModel_ErrorWillRetryLater,
+		(ProcessBookResult.FailedSkip, _) => Strings.ProcessBookViewModel_ErrorSkipping,
+		(ProcessBookResult.FailedAbort, _) => Strings.ProcessBookViewModel_ErrorAbort,
+		(ProcessBookResult.LicenseDenied, true) => Strings.ProcessBookViewModel_LicenseDeniedPlusOftenTemporary,
+		(ProcessBookResult.LicenseDenied, false) => Strings.ProcessBookViewModel_LicenseDenied,
+		(ProcessBookResult.LicenseDeniedPossibleOutage, _) => Strings.ProcessBookViewModel_PossibleServiceInterruption,
+		(ProcessBookResult.LicenseDeniedThrottled, _) => Strings.ProcessBookViewModel_LicenseDeniedThrottled,
+		(ProcessBookResult.LicenseDeniedThrottledRecovered, _) => Strings.ProcessBookViewModel_LicenseDeniedReLoginNeeded,
 		(ProcessBookResult.WidevineRecommended, _) => WidevineRecommendationUserMessage.QueueStatusText,
-		(ProcessBookResult.DiskFull, _) => "Disk full, queue stopped",
-		(ProcessBookResult.UploadFailed, _) => "Upload failed",
-		(ProcessBookResult.UploadNoFilesFound, _) => "No audio files to upload",
+		(ProcessBookResult.DiskFull, _) => Strings.ProcessBookViewModel_DiskFullQueueStopped,
+		(ProcessBookResult.UploadFailed, _) => Strings.ProcessBookViewModel_UploadFailed,
+		(ProcessBookResult.UploadNoFilesFound, _) => Strings.ProcessBookViewModel_NoAudioFilesToUpload,
 		_ => Status.ToString(),
 	};
 
@@ -113,9 +114,9 @@ public class ProcessBookViewModel : ReactiveObject
 
 	private void LogError(string? message, Exception? ex = null)
 	{
-		OnLogWritten(message ?? "Automated backup: error");
+		OnLogWritten(message ?? Strings.ProcessBookViewModel_LogAutomatedBackupError);
 		if (ex is not null)
-			OnLogWritten("ERROR: " + ex.Message);
+			OnLogWritten(string.Format(Strings.ProcessBookViewModel_LogError, ex.Message));
 	}
 	private void LogInfo(string text) => OnLogWritten(text);
 
@@ -217,7 +218,7 @@ public class ProcessBookViewModel : ReactiveObject
 			{
 				if (uploadIsOnlyStep && processable is UploadToAudiobookshelf)
 				{
-					LogError($"{procName}:  Validation failed");
+					LogError(string.Format(Strings.ProcessBookViewModel_LogValidationFailedNoBook, procName));
 					return ProcessBookResult.UploadFailed;
 				}
 				return ProcessBookResult.Success;
@@ -231,12 +232,12 @@ public class ProcessBookViewModel : ReactiveObject
 				result = UploadOnlyResult(processable);
 			else if (statusHandler.Errors.Contains("Cancelled"))
 			{
-				LogInfo($"{procName}:  Process was cancelled - {LibraryBook.Book}");
+				LogInfo(string.Format(Strings.ProcessBookViewModel_LogCancelled, procName, LibraryBook.Book));
 				result = ProcessBookResult.Cancelled;
 			}
 			else if (statusHandler.Errors.Contains("Validation failed"))
 			{
-				LogInfo($"{procName}:  Validation failed - {LibraryBook.Book}");
+				LogInfo(string.Format(Strings.ProcessBookViewModel_LogValidationFailed, procName, LibraryBook.Book));
 				result = ProcessBookResult.ValidationFail;
 			}
 			else
@@ -247,7 +248,7 @@ public class ProcessBookViewModel : ReactiveObject
 				// Prefer disk-full detection over generic retry; avoids treating truncated .aaxc as a normal failure.
 				if (statusHandler.Errors.Any(DiskSpaceHelper.ErrorMessageIndicatesDiskFull))
 				{
-					LogInfo($"{procName}:  Disk is full. Free space or change Books / In progress in Settings. - {LibraryBook.Book}");
+					LogInfo(string.Format(Strings.ProcessBookViewModel_LogDiskFull, procName, LibraryBook.Book));
 					result = ProcessBookResult.DiskFull;
 				}
 			}
@@ -277,7 +278,7 @@ public class ProcessBookViewModel : ReactiveObject
 					if (ThrottledDeviceRecovery.ShouldRecover(ldex, account, Configuration.Instance))
 					{
 						ThrottledDeviceRecovery.ApplyRecovery(persister.AccountsSettings, Configuration.Instance, account);
-						LogInfo($"{procName}:  Audible reports throttling on a legacy or non-Widevine registration. Libation updated settings to Android + Widevine and marked account '{LibraryBook.Account.ToMask()}' for re-registration. Sign in on next scan or liberate to complete setup. - {LibraryBook.Book}");
+						LogInfo(string.Format(Strings.ProcessBookViewModel_LogThrottledRecovered, procName, LibraryBook.Book, LibraryBook.Account.ToMask()));
 						result = ProcessBookResult.LicenseDeniedThrottledRecovered;
 						recovered = true;
 					}
@@ -285,36 +286,36 @@ public class ProcessBookViewModel : ReactiveObject
 
 				if (!recovered)
 				{
-					LogInfo($"{procName}:  Audible reports throttling. Try deregistering Libation devices and recreating the account first. Recovery steps: {AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl}. If it persists, wait 24 to 48 hours, sometimes a few days. - {LibraryBook.Book}");
+					LogInfo(string.Format(Strings.ProcessBookViewModel_LogThrottled, procName, LibraryBook.Book, AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl));
 					result = ProcessBookResult.LicenseDeniedThrottled;
 				}
 			}
 			else if (ldex.AYCL?.RejectionReason is null or RejectionReason.GenericError)
 			{
-				LogInfo($"{procName}:  Content license denied. A temporary interruption of service is possible. If Audible's app plays the title, try registration recovery: {AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl}. Otherwise, waiting 24 to 48 hours, sometimes a few days, may help. - {LibraryBook.Book}");
+				LogInfo(string.Format(Strings.ProcessBookViewModel_LogPossibleOutage, procName, LibraryBook.Book, AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl));
 				result = ProcessBookResult.LicenseDeniedPossibleOutage;
 			}
 			else if (LibraryBook.IsAudiblePlus)
 			{
-				LogInfo($"{procName}:  Content license denied for this Audible Plus catalog title. Check access in the Audible app. If it plays, try registration recovery: {AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl}. Heavy Plus use can also require waiting 24 to 48 hours, sometimes a few days. - {LibraryBook.Book}");
+				LogInfo(string.Format(Strings.ProcessBookViewModel_LogPlusDenied, procName, LibraryBook.Book, AppScaffolding.LicenseRecoveryGuidance.DocumentationUrl));
 				result = ProcessBookResult.LicenseDenied;
 			}
 			else
 			{
-				LogInfo($"{procName}:  Content license denied. Check your Audible account to see if you have access to this title. - {LibraryBook.Book}");
+				LogInfo(string.Format(Strings.ProcessBookViewModel_LogLicenseDenied, procName, LibraryBook.Book));
 				result = ProcessBookResult.LicenseDenied;
 			}
 		}
 		// HRESULT 0x80070070 / known messages from the OS when a volume is full (including many SMB shares).
 		catch (Exception ex) when (DiskSpaceHelper.IsDiskFullException(ex))
 		{
-			Serilog.Log.Logger.Error(ex, "Disk full during {ProcName} for {{@Book}}", procName, LibraryBook.LogFriendly());
-			LogInfo($"{procName}:  Disk is full. Free space or change Books / In progress in Settings. - {LibraryBook.Book}");
+			Serilog.Log.Logger.Error(ex, "Disk full during {ProcName} for {{@Book}}", processable.GetType().Name, LibraryBook.LogFriendly());
+			LogInfo(string.Format(Strings.ProcessBookViewModel_LogDiskFull, procName, LibraryBook.Book));
 			result = ProcessBookResult.DiskFull;
 		}
 		catch (Exception ex)
 		{
-			Serilog.Log.Logger.Error(ex, $"Unhandled exception in {procName} for {{@Book}}", LibraryBook.LogFriendly());
+			Serilog.Log.Logger.Error(ex, $"Unhandled exception in {processable.GetType().Name} for {{@Book}}", LibraryBook.LogFriendly());
 			LogError(procName, ex);
 		}
 
@@ -523,7 +524,7 @@ public class ProcessBookViewModel : ReactiveObject
 		Status = ProcessBookStatus.Working;
 
 		if (sender is Processable processable)
-			LogInfo($"{Environment.NewLine}{processable.Name} Step, Begin: {libraryBook.Book}");
+			LogInfo(Environment.NewLine + string.Format(Strings.ProcessBookViewModel_LogStepBegin, processable.Name, libraryBook.Book));
 
 		Title = libraryBook.Book.TitleWithSubtitle;
 		Author = libraryBook.Book.AuthorNames;
@@ -536,7 +537,7 @@ public class ProcessBookViewModel : ReactiveObject
 	private void Processable_Completed(object? sender, LibraryBook libraryBook)
 	{
 		if (sender is Processable processable)
-			LogInfo($"{processable.Name} Step, Completed: {libraryBook.Book}");
+			LogInfo(string.Format(Strings.ProcessBookViewModel_LogStepCompleted, processable.Name, libraryBook.Book));
 	}
 
 	#endregion
@@ -601,39 +602,22 @@ public class ProcessBookViewModel : ReactiveObject
 		try
 		{
 			static string trunc(string str)
-				=> string.IsNullOrWhiteSpace(str) ? "[empty]"
+				=> string.IsNullOrWhiteSpace(str) ? Strings.ProcessBookViewModel_Empty
 				: (str.Length > 50) ? $"{str.Truncate(47)}..."
 				: str;
 
-			details = $"""
-				  Title: {libraryBook.Book.TitleWithSubtitle}
-				  ID: {libraryBook.Book.AudibleProductId}
-				  Author: {trunc(libraryBook.Book.AuthorNames)}
-				  Narr: {trunc(libraryBook.Book.NarratorNames)}
-				""";
+			details = string.Format(Strings.ProcessBookViewModel_TitleIDAuthorNarr, libraryBook.Book.TitleWithSubtitle, libraryBook.Book.AudibleProductId, trunc(libraryBook.Book.AuthorNames), trunc(libraryBook.Book.NarratorNames));
 		}
 		catch
 		{
-			details = "[Error retrieving details]";
+			details = Strings.ProcessBookViewModel_ErrorRetrievingDetails;
 		}
 
-		var skipDialogText = $"""
-			An error occurred while trying to process this book.
-			{details}
-			
-			- ABORT: Stop processing books.
-			
-			- RETRY: Skip this book for now, but retry if it is requeued. Continue processing the queued books.
-			
-			- IGNORE: Permanently ignore this book. Continue processing the queued books. (Will not try this book again later.)
-
-			Check "Apply to all remaining books" to use your choice for the rest of this queue.
-			Check "Remember in Settings" to save your choice in Download/Decrypt settings.
-			""";
+		var skipDialogText = string.Format(Strings.ProcessBookViewModel_AnErrorOccurredWhileTryingTo, details);
 
 		try
 		{
-			var result = await BadBookActionDialogBase.Show(skipDialogText, "Skip this book?");
+			var result = await BadBookActionDialogBase.Show(skipDialogText, Strings.ProcessBookViewModel_SkipThisBook);
 
 			// This is the book the user was looking at when they said stop, so this is the book whose
 			// row should say so afterwards. Every other book in flight inherits the answer through

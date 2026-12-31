@@ -1,3 +1,4 @@
+process.env.VITE_EXTRA_EXTENSIONS = 'asc'
 import { defineConfig } from "vitepress";
 
 // https://vitepress.dev/reference/site-config
@@ -23,7 +24,7 @@ export default defineConfig({
       watch: {
         ignored: ["**/Source/**", "**/.vs/**", "**/bin/**", "**/obj/**"],
       },
-    },
+    }
   },
   title: "Libation",
   description:
@@ -80,6 +81,10 @@ export default defineConfig({
           { text: "Linux", link: "/docs/installation/linux" },
           { text: "Mac", link: "/docs/installation/mac" },
           { text: "Docker", link: "/docs/installation/docker" },
+          {
+            text: "Verifying Downloads",
+            link: "/docs/installation/verify-downloads",
+          },
         ],
       },
       {
@@ -143,6 +148,7 @@ export default defineConfig({
           },
           { text: "Contribute", link: "/docs/development/contribute" },
           { text: "Testing Changes", link: "/docs/development/testing" },
+          { text: "Translations", link: "/docs/development/translations" },
           { text: "Website & Docs", link: "/docs/development/website" },
           { text: "Linux Setup (Nix)", link: "/docs/development/nix-linux-setup" },
         ],

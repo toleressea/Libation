@@ -14,6 +14,7 @@ Platform-specific installation guides:
 - **[Linux Installation](/docs/installation/linux)** - Install Libation on Linux (includes [Snap](/docs/installation/linux#snap) notes)
 - **[Mac Installation](/docs/installation/mac)** - Install Libation on macOS
 - **[Docker Installation](/docs/installation/docker)** - Run Libation in a Docker container
+- **[Verifying Downloads](/docs/installation/verify-downloads)** - Check release downloads against the SHA-256 manifest
 
 ## Features
 
@@ -44,6 +45,7 @@ Join the community and contribute to Libation:
 - **[Getting Started](/docs/development/getting-started)** - Set up your development environment
 - **[Contribute](/docs/development/contribute)** - How to contribute code and handle PRs
 - **[Testing Changes](/docs/development/testing)** - Run the automated tests and seed a demo library for UI testing
+- **[Translations](/docs/development/translations)** - Where UI text lives, how to add a language, and what is not translated yet
 - **[Website & Docs](/docs/development/website)** - Help improve this documentation
 - **[Linux Setup (Nix)](/docs/development/nix-linux-setup)** - Nix-based setup for Linux users
 

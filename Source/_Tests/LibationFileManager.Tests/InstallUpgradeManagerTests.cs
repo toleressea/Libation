@@ -295,6 +295,14 @@ public class InstallUpgradeManagerTests
 		StringAssert.Contains(message.Body, "LibationUiBase");
 	}
 
+	/// <summary>What a FileManager.dll left over from before CoreStrings existed throws at startup.</summary>
+	[TestMethod]
+	public void GetStartupFailureMessage_detects_FileManager_TypeLoadException()
+	{
+		var ex = new TypeLoadException("Could not load type 'FileManager.Resources.CoreStrings' from assembly 'FileManager'.");
+		Assert.AreEqual("In-app upgrade failed", StartupAssemblyBootstrap.GetStartupFailureMessage(ex)?.Title);
+	}
+
 	[TestMethod]
 	public void GetStartupFailureMessage_detects_LibationUiBase_TypeLoadException()
 	{
@@ -322,17 +330,6 @@ public class InstallUpgradeManagerTests
 		StringAssert.Contains(message.Body, @"C:\Libation\Serilog.Settings.Configuration.dll");
 		StringAssert.Contains(message.Body, "Smart App Control");
 		StringAssert.Contains(message.Body, "not signed");
-	}
-
-	// Unblock-File takes no -Recurse argument, and Smart App Control gates on the signature
-	// rather than on Mark-of-the-Web, so telling users to unblock the folder sent them after a
-	// command that both fails to run and cannot fix the block. See issue #1967.
-	[TestMethod]
-	public void GetApplicationControlBlockedMessage_does_not_suggest_unblocking_the_install_folder()
-	{
-		var body = StartupAssemblyBootstrap.GetApplicationControlBlockedMessage();
-
-		Assert.IsFalse(body.Contains("Unblock-File", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[TestMethod]

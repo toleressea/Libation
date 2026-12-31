@@ -7,12 +7,14 @@ using Avalonia.Styling;
 using Dinah.Core;
 using LibationFileManager;
 using LibationFileManager.Templates;
+using LibationUiBase;
 using LibationUiBase.Forms;
 using ReactiveUI;
 using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using LibationUiBase.Resources;
 
 namespace LibationAvalonia.Dialogs;
 
@@ -43,7 +45,7 @@ public partial class EditTemplateDialog : DialogWindow
 
 		_viewModel = new EditTemplateViewModel(Configuration.Instance, templateEditor);
 		_viewModel.ResetTextBox(templateEditor.EditingTemplate.TemplateText);
-		Title = $"Edit {templateEditor.TemplateName}";
+		Title = string.Format(Strings.EditTemplateDialog_Edit, templateEditor.TemplateName);
 		DataContext = _viewModel;
 	}
 
@@ -81,7 +83,8 @@ public partial class EditTemplateDialog : DialogWindow
 		{
 			config = configuration;
 			TemplateEditor = templates;
-			Description = templates.TemplateDescription;
+			// Each template class is named after its setting
+			Description = SettingsText.Label(templates.EditingTemplate.GetType().Name);
 			ListItems
 			= new AvaloniaList<Tuple<string, string, string>>(
 				TemplateEditor
@@ -127,7 +130,7 @@ public partial class EditTemplateDialog : DialogWindow
 				return true;
 
 			var errors = string.Join("\r\n", TemplateEditor.EditingTemplate.Errors.Select(err => $"- {err}"));
-			await MessageBox.Show($"This template text is not valid. Errors:\r\n{errors}", "Invalid", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			await MessageBox.Show(string.Format(Strings.EditTemplateDialog_ThisTemplateTextIsNotValid, errors), Strings.EditTemplateDialog_Invalid, MessageBoxButtons.OK, MessageBoxIcon.Error);
 			return false;
 		}
 
@@ -148,8 +151,7 @@ public partial class EditTemplateDialog : DialogWindow
 			WarningText
 				= !TemplateEditor.HasWarnings
 				? ""
-				: "Warning:\r\n" +
-					string.Join("\r\n", TemplateEditor.Warnings.Select(err => $"- {err}"));
+				: string.Format(Strings.EditTemplateDialog_Warning, string.Join("\r\n", TemplateEditor.Warnings.Select(err => $"- {err}")));
 
 			var bold = FontWeight.Bold;
 			var reg = FontWeight.Normal;

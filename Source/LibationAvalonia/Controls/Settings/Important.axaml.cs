@@ -8,6 +8,7 @@ using LibationFileManager;
 using LibationUiBase;
 using System;
 using System.Linq;
+using LibationUiBase.Resources;
 
 namespace LibationAvalonia.Controls.Settings;
 
@@ -40,8 +41,8 @@ public partial class Important : UserControl
 			ShowOverwritePrompt = true,
 			FileTypeChoices =
 			[
-				new("Master key (*.key)") { Patterns = ["*.key"] },
-				new("All files (*.*)") { Patterns = ["*"] }
+				new(Strings.Important_MasterKeyKey) { Patterns = ["*.key"] },
+				new(Strings.Important_AllFiles) { Patterns = ["*"] }
 			]
 		};
 
@@ -63,8 +64,8 @@ public partial class Important : UserControl
 			ShowOverwritePrompt = true,
 			FileTypeChoices =
 			[
-				new("JSON (*.json)") { Patterns = ["*.json"] },
-				new("All files (*.*)") { Patterns = ["*"] }
+				new(Strings.Important_JSON) { Patterns = ["*.json"] },
+				new(Strings.Important_AllFiles) { Patterns = ["*"] }
 			]
 		};
 
@@ -84,8 +85,8 @@ public partial class Important : UserControl
 			AllowMultiple = false,
 			FileTypeFilter =
 			[
-				new("JSON (*.json)") { Patterns = ["*.json"] },
-				new("All files (*.*)") { Patterns = ["*"] }
+				new(Strings.Important_JSON) { Patterns = ["*.json"] },
+				new(Strings.Important_AllFiles) { Patterns = ["*"] }
 			]
 		};
 
@@ -134,10 +135,11 @@ public partial class Important : UserControl
 		//is changed while the combo box is open
 		comboBox.SelectionChanged -= handler;
 		var parent = comboBox.Parent as Panel;
+		var index = parent?.Children.IndexOf(comboBox) ?? -1;
 		if (parent?.Children.Remove(comboBox) ?? false)
 		{
 			apply();
-			parent.Children.Add(comboBox);
+			parent.Children.Insert(index, comboBox);
 		}
 		comboBox.SelectionChanged += handler;
 	}

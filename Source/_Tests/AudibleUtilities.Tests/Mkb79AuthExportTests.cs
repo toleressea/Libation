@@ -60,12 +60,18 @@ public class Mkb79AuthExportTests
 			Assert.IsTrue(body.Length <= 64);
 	}
 
+	/// <summary>Fails only where local time isn't UTC, so CI alone won't catch a regression. Run it with TZ=Asia/Tokyo.</summary>
 	[TestMethod]
-	public void Serialize_ToJson_matches_instance_ToJson()
+	[DataRow(DateTimeKind.Utc)]
+	[DataRow(DateTimeKind.Unspecified)]
+	public void export_keeps_the_access_token_expiry(DateTimeKind kind)
 	{
-		var auth = Mkb79Auth.FromJson(MinimalMkb79Json(j => j["device_private_key"] = "AAAA"));
-		auth.BeNotNull();
-		auth.ToJson().Should().Be(Serialize.ToJson(auth));
+		var identity = new Identity(Localization.Get("us"));
+		identity.Update(new AccessToken("Atna|x", new DateTime(2200, 1, 1, 12, 0, 0, kind)));
+
+		var auth = Mkb79Auth.FromAccount(new Account("user@example.com") { IdentityTokens = identity });
+
+		auth.AccessTokenExpires.Should().Be(new DateTime(2200, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 	}
 
 	/// <summary>

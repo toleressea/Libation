@@ -169,7 +169,7 @@ public partial class Configuration
 
 	// temp/working dir(s) should be outside of dropbox
 	[AllowNull]
-	[Description("Temporary location of files while they're in process of being downloaded and decrypted.\r\nWhen decryption is complete, the final file will be in Books location\r\nRecommend not using a folder which is backed up real time. Eg: Dropbox, iCloud, Google Drive")]
+	[Description("Temporary location of files while they're in the process of being downloaded and decrypted.\r\nWhen decryption is complete, the final file will be in Books location\r\nRecommend not using a folder which is backed up in real time. Eg: Dropbox, iCloud, Google Drive")]
 	public string InProgress
 	{
 		get
@@ -179,6 +179,9 @@ public partial class Configuration
 		}
 		set => SetString(value ?? WinTemp);
 	}
+
+	[Description("Display language. Empty follows the system language.")]
+	public string? UiLanguage { get => GetString(); set => SetString(value); }
 
 	[Description("Libation's display color theme")]
 	public Theme ThemeVariant { get => GetNonString(defaultValue: Theme.System); set => SetNonString(value); }
@@ -213,7 +216,7 @@ public partial class Configuration
 	[Description("Use full book description as the Comment tag")]
 	public bool UseBookDescriptionAsComment { get => GetNonString(defaultValue: false); set => SetNonString(value); }
 
-	[Description("Strip audible branding from the start and end of audiobooks.\r\n(e.g. \"This is Audible\")")]
+	[Description("Strip Audible branding from the start and end of audiobooks.\r\n(e.g. \"This is Audible\")")]
 	public bool StripAudibleBrandAudio { get => GetNonString(defaultValue: false); set => SetNonString(value); }
 
 	[Description("Decrypt to lossy format?")]
@@ -257,11 +260,7 @@ public partial class Configuration
 	public int LameVBRQuality { get => GetNonString(defaultValue: 2); set => SetNonString(value); }
 
 	private static readonly EquatableDictionary<string, bool> DefaultColumns = new([
-		new ("Series", false),
 		new ("SeriesOrder", false),
-		new ("Description", false),
-		new ("Category", false),
-		new ("Misc", false),
 		new ("LastDownload", false),
 		new ("IsSpatial", false),
 		new ("IncludedUntil", false),
@@ -456,7 +455,7 @@ public partial class Configuration
 	[Description("Import Audible Plus books (books you do not own)? When unchecked, Audible Plus books will not be imported into Libation.")]
 	public bool ImportPlusTitles { get => GetNonString(defaultValue: true); set => SetNonString(value); }
 
-	[Description("Download episodes? (eg: podcasts). When unchecked, episodes already in Libation will not be downloaded.")]
+	[Description("Download episodes? (eg: podcasts) When unchecked, episodes already in Libation will not be downloaded.")]
 	public bool DownloadEpisodes { get => GetNonString(defaultValue: true); set => SetNonString(value); }
 
 	[Description("Automatically run periodic scans in the background?")]
