@@ -108,7 +108,7 @@
 		<Style Selector="Button.SaveButton">
 			<Setter Property="Padding" Value="30,6" />
 		</Style>
-		<!-- Buttons: quiet by default, one gold action per area -->
+		<!-- Buttons: quiet by default, one accent action per area -->
 		<Style Selector="Button">
 			<Setter Property="CornerRadius" Value="6" />
 			<Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
@@ -127,7 +127,8 @@
 				<Setter Property="Foreground" Value="{DynamicResource OnAccentFillBrush}" />
 			</Style>
 			<Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-				<Setter Property="Opacity" Value="0.45" />
+				<Setter Property="Background" Value="{DynamicResource SystemChromeDisabledHighColor}" />
+				<Setter Property="Foreground" Value="{DynamicResource SystemBaseMediumColor}" />
 			</Style>
 		</Style>
 		<Style Selector="Button.quiet">
@@ -139,12 +140,12 @@
 			</Style>
 		</Style>
 
-		<!-- darker than the wine gold, so the percentage printed on it stays readable -->
+		<!-- darker than the accent, so the percentage printed on it stays readable -->
 		<Style Selector="ProgressBar">
 			<Setter Property="Foreground" Value="{DynamicResource ProgressFillBrush}" />
 		</Style>
 
-		<!-- Tabs: a gold rule under the selected one -->
+		<!-- Tabs: an accent rule under the selected one -->
 		<Style Selector="TabItem">
 			<Setter Property="FontSize" Value="14" />
 			<Setter Property="Foreground" Value="{DynamicResource SystemBaseMediumColor}" />
