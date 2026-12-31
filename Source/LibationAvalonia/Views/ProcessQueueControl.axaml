@@ -9,7 +9,7 @@
 	x:DataType="vmbase:ProcessQueueViewModel"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="650"
-	Background="{DynamicResource SystemRegionColor}"
+	Background="{DynamicResource QueuePaneBrush}"
 	x:Class="LibationAvalonia.Views.ProcessQueueControl">
 	<UserControl.Resources>
 		<views:DecimalConverter x:Key="myConverter" />
@@ -18,10 +18,10 @@
 		<TabControl Grid.Row="0">
 			<TabControl.Styles>
 				<Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter">
-					<Setter Property="Height" Value="33"/>
+					<Setter Property="Height" Value="42"/>
 				</Style>
 				<Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-					<Setter Property="Height" Value="33"/>
+					<Setter Property="Height" Value="42"/>
 				</Style>
 			</TabControl.Styles>
 			<!-- Queue Tab -->
@@ -29,8 +29,9 @@
 				<TabItem.Header>
 					<TextBlock FontSize="14" VerticalAlignment="Center">Process Queue</TextBlock>
 				</TabItem.Header>
-				<Grid ColumnDefinitions="*" RowDefinitions="*,72">
-					<Border Grid.Column="0" Grid.Row="0" BorderThickness="1" BorderBrush="{DynamicResource SystemBaseMediumColor}" Background="{DynamicResource SystemRegionColor}">
+				<Grid ColumnDefinitions="*" RowDefinitions="*,88">
+					<Border Grid.Column="0" Grid.Row="0" Background="{DynamicResource QueuePaneBrush}">
+						<Panel>
 						<ScrollViewer
 							Name="scroller"
 							HorizontalScrollBarVisibility="Disabled"
@@ -49,18 +50,28 @@
 								</ItemsControl.ItemTemplate>
 							</ItemsControl>
 						</ScrollViewer>
+						<TextBlock
+							IsVisible="{Binding !#QueueListControl.ItemCount}"
+							MaxWidth="250"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							TextAlignment="Center"
+							TextWrapping="Wrap"
+							FontSize="14"
+							LineHeight="21"
+							Foreground="{DynamicResource SystemBaseMediumColor}"
+							Text="Nothing in the queue. Click an empty glass to download that book." />
+						</Panel>
 					</Border>
 					<!-- The pane is a fixed 400px, which is not enough for the settings and both buttons
 					     on one line - Cancel All was the one that got clipped, down to "Ca". The two
 					     spinners get a full-width row of their own, and the buttons sit under them in
 					     Auto columns so that neither can be squeezed by whatever is beside it. -->
-					<Grid Grid.Column="0" Grid.Row="1" RowDefinitions="Auto,*">
+					<Grid Grid.Column="0" Grid.Row="1" Margin="4,8,4,4" RowDefinitions="Auto,*">
 						<Grid.Styles>
-							<Style Selector="NumericUpDown#PART_Spinner">
-								<Setter Property="Background" Value="Black"/>
-							</Style>
 							<Style Selector="TextBlock.settingLabel">
-								<Setter Property="FontSize" Value="11" />
+								<Setter Property="FontSize" Value="12.5" />
+								<Setter Property="Foreground" Value="{DynamicResource SystemBaseMediumColor}" />
 								<Setter Property="Margin" Value="0,0,6,0" />
 								<Setter Property="VerticalAlignment" Value="Center" />
 								<Setter Property="HorizontalAlignment" Value="Right" />
@@ -73,7 +84,7 @@
 								Grid.Column="1"
 								Classes="SmallNumericUpDown"
 								MinWidth="86"
-								FontSize="12"
+								FontSize="13"
 								HorizontalContentAlignment="Center"
 								VerticalContentAlignment="Center"
 								ToolTip.Tip="How many books to download and decrypt at the same time. 1 downloads one at a time."
@@ -102,7 +113,7 @@
 								Grid.Column="4"
 								Classes="SmallNumericUpDown"
 								MinWidth="86"
-								FontSize="12"
+								FontSize="13"
 								HorizontalContentAlignment="Center"
 								VerticalContentAlignment="Center"
 								TextConverter="{StaticResource myConverter}"
@@ -113,16 +124,16 @@
 								Maximum="999" />
 						</Grid>
 						<Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto">
-							<Button Name="cancelAllBtn" Grid.Column="0" FontSize="12" VerticalAlignment="Stretch" Click="CancelAllBtn_Click">Cancel All</Button>
+							<Button Name="cancelAllBtn" Classes="quiet" Grid.Column="0" FontSize="13" VerticalAlignment="Stretch" Click="CancelAllBtn_Click">Cancel All</Button>
 							<CheckBox
 								Grid.Column="1"
-								FontSize="12"
+								FontSize="13"
 								Margin="10,0,10,0"
 								VerticalAlignment="Center"
 								IsChecked="{Binding AutoScrollQueue, Mode=TwoWay}"
 								ToolTip.Tip="Keep active downloads scrolled into view."
 								Content="Auto-scroll" />
-							<Button Grid.Column="3" FontSize="12" VerticalAlignment="Stretch" Click="ClearFinishedBtn_Click">Clear Finished</Button>
+							<Button Grid.Column="3" Classes="quiet" FontSize="13" VerticalAlignment="Stretch" Click="ClearFinishedBtn_Click">Clear Finished</Button>
 						</Grid>
 					</Grid>
 				</Grid>
@@ -133,7 +144,7 @@
 					<TextBlock FontSize="14" VerticalAlignment="Center">Queue Log</TextBlock>
 				</TabItem.Header>
 				<Grid ColumnDefinitions="*" RowDefinitions="*,40">
-					<Border Grid.Column="0" Grid.Row="0" BorderThickness="1" BorderBrush="{DynamicResource SystemBaseMediumColor}" Background="{DynamicResource SystemRegionColor}">
+					<Border Grid.Column="0" Grid.Row="0" Background="{DynamicResource QueuePaneBrush}">
 						<DataGrid AutoGenerateColumns="False" ItemsSource="{Binding LogEntries}">
 							<DataGrid.Columns>
 								<DataGridTextColumn SortMemberPath="LogDate" Header="Timestamp" CanUserSort="True" Binding="{Binding LogDateString}" Width="90"/>
@@ -150,8 +161,8 @@
 						</DataGrid>
 					</Border>
 					<Grid Grid.Column="0" Grid.Row="1" ColumnDefinitions="*,Auto">
-						<Button Grid.Column="0" FontSize="12" HorizontalAlignment="Left" Click="LogCopyBtn_Click">Copy Log Entries to Clipboard</Button>
-						<Button Grid.Column="1" FontSize="12" HorizontalAlignment="Right" Click="ClearLogBtn_Click">Clear Log</Button>
+						<Button Grid.Column="0" FontSize="13" HorizontalAlignment="Left" Click="LogCopyBtn_Click">Copy Log Entries to Clipboard</Button>
+						<Button Grid.Column="1" FontSize="13" HorizontalAlignment="Right" Click="ClearLogBtn_Click">Clear Log</Button>
 					</Grid>
 				</Grid>
 			</TabItem>
